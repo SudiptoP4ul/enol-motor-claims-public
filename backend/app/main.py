@@ -22,13 +22,19 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+def full_address(value: str) -> str:
+    """The website's address. On Render it arrives as a short service name, e.g. "enol-web-lia5"."""
+    if value.startswith("http"):
+        return value
+    return f"https://{value if '.' in value else value + '.onrender.com'}"
+
+
 app = FastAPI(title="ENOL – Motor Claims API", version="0.1.0", lifespan=lifespan)
 
 # Only our own frontend may call this API from a browser.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin if origin.startswith("http") else f"https://{origin}"  # Render gives a bare host
-                   for origin in [get_settings().frontend_origin]],
+    allow_origins=[full_address(get_settings().frontend_origin)],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )

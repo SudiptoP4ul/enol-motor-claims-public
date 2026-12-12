@@ -1,8 +1,13 @@
 import { supabase } from "./supabase";
 
-const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
-/** The backend's address. On Render it may be a bare host name, so https:// is added. */
-export const API_BASE_URL = configured.startsWith("http") ? configured : `https://${configured}`;
+/** The backend's address. On Render it arrives as a short service name (e.g. "enol-api-lia5"),
+ *  so the public address is completed from it. */
+export const API_BASE_URL = fullAddress((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000");
+
+function fullAddress(value: string): string {
+  if (value.startsWith("http")) return value;
+  return `https://${value.includes(".") ? value : `${value}.onrender.com`}`;
+}
 
 export class ApiError extends Error {
   constructor(

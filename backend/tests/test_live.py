@@ -38,3 +38,10 @@ def test_event_from_a_thread_reaches_connected_handlers():
         assert gone not in hub._sockets  # dropped connections are cleaned up
 
     asyncio.run(scenario())
+
+
+def test_render_short_names_become_full_addresses():
+    from app.main import full_address
+    assert full_address("enol-web-lia5") == "https://enol-web-lia5.onrender.com"
+    assert full_address("http://localhost:5173") == "http://localhost:5173"
+    assert full_address("example.com") == "https://example.com"
