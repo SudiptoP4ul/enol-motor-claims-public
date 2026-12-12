@@ -1,0 +1,80 @@
+/* Design tokens: every colour, radius and shadow, for light and dark mode. */
+:root {
+  /* Aviva brand palette */
+  --brand-yellow: #ffd900;
+  --brand-yellow-strong: #f5c400;
+  --brand-blue: #1034bf; /* Aviva action blue */
+  --brand-blue-bright: #3b63e6;
+  --brand-navy: #191d64; /* exact navy of the Aviva logo */
+  --text-ink: #191919;
+  --brand-green: #1f9d55;
+  --brand-red: #c8354a;
+
+  /* Shape & motion (large, continuous corners like macOS) */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Liquid Glass recipe */
+  --glass-blur: 22px;
+
+  /* Helvetica everywhere; Arial is the metric-compatible fallback on Windows. */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+/* Light mode */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #eef1f6;
+  --bg-blob-1: rgba(255, 217, 0, 0.6);
+  --bg-blob-2: rgba(16, 52, 191, 0.3);
+  --bg-blob-3: rgba(31, 157, 85, 0.2);
+
+  --text: var(--text-ink);
+  --text-muted: #5b6475;
+  --accent: var(--brand-blue);
+  --on-accent: #ffffff;
+
+  /* Liquid Glass: clear body, bright rim, soft top sheen */
+  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-bg-strong: rgba(255, 255, 255, 0.68);
+  --glass-bg-dense: rgba(248, 249, 252, 0.86); /* sheets and menus: text must stay readable */
+  --glass-rim-strong: rgba(255, 255, 255, 0.95);
+  --glass-rim-soft: rgba(255, 255, 255, 0.18);
+  --glass-sheen: rgba(255, 255, 255, 0.55);
+  --glass-inner-light: rgba(255, 255, 255, 0.7);
+  --glass-shadow: rgba(20, 28, 70, 0.16);
+
+  --divider: rgba(20, 28, 51, 0.09);
+}
+
+/* Dark mode */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #070a17;
+  --bg-blob-1: rgba(255, 217, 0, 0.2);
+  --bg-blob-2: rgba(59, 99, 230, 0.38);
+  --bg-blob-3: rgba(31, 157, 85, 0.16);
+
+  --text: #f1f3fa;
+  --text-muted: #a2abc3;
+  --accent: var(--brand-yellow);
+  --on-accent: var(--brand-navy);
+
+  --glass-bg: rgba(38, 44, 72, 0.38);
+  --glass-bg-strong: rgba(46, 54, 86, 0.66);
+  --glass-bg-dense: rgba(28, 32, 52, 0.88);
+  --glass-rim-strong: rgba(255, 255, 255, 0.38);
+  --glass-rim-soft: rgba(255, 255, 255, 0.05);
+  --glass-sheen: rgba(255, 255, 255, 0.1);
+  --glass-inner-light: rgba(255, 255, 255, 0.16);
+  --glass-shadow: rgba(0, 0, 0, 0.5);
+
+  --divider: rgba(255, 255, 255, 0.09);
+}

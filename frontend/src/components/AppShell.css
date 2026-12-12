@@ -1,0 +1,10 @@
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 96px; /* room for the floating theme switch and Jarvis */
+}
+.shell-main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px clamp(12px, 3vw, 32px) 0;
+}

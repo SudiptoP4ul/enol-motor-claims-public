@@ -1,0 +1,141 @@
+/* Login page: deliberately plain and on-brand, modelled on aviva.co.uk
+   (yellow header, solid panels, yellow pill buttons with navy text). */
+
+.login-page {
+  --login-bg: #f4f4f4;
+  --login-card: #ffffff;
+  --login-card-border: #e3e3e3;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh; /* full screen height, also correct on mobile browsers */
+  display: flex;
+  flex-direction: column;
+  background: var(--login-bg);
+}
+[data-theme="dark"] .login-page {
+  --login-bg: #0e1040;
+  --login-card: var(--brand-navy);
+  --login-card-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Header */
+
+/* Card */
+.login-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+}
+.login-card {
+  width: min(560px, 100%);
+  padding: 44px clamp(24px, 5vw, 48px);
+  background: var(--login-card);
+  border: 1px solid var(--login-card-border);
+  border-radius: 16px;
+}
+.login-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand-blue);
+}
+[data-theme="dark"] .login-eyebrow {
+  color: var(--brand-yellow);
+}
+.login-card h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.login-lede {
+  margin: 10px 0 28px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+.login-card .notice {
+  margin: 0 0 20px;
+}
+
+/* Role buttons */
+.login-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.pill-button {
+  min-height: 56px;
+  padding: 16px 32px;
+  border: 1px solid var(--brand-yellow);
+  border-radius: 160px;
+  background: var(--brand-yellow);
+  color: var(--brand-navy);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.pill-button:hover:not(:disabled) {
+  background: var(--brand-yellow-strong);
+  border-color: var(--brand-navy);
+}
+.pill-outline {
+  background: transparent;
+  border-color: var(--brand-navy);
+  color: var(--brand-navy);
+}
+[data-theme="dark"] .pill-outline {
+  border-color: var(--brand-yellow);
+  color: var(--brand-yellow);
+}
+.pill-outline:hover:not(:disabled) {
+  background: rgba(255, 217, 0, 0.12);
+}
+.pill-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .login-roles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Alert: this Google account already has the other role */
+.role-alert {
+  width: min(420px, calc(100vw - 32px));
+  margin: auto;
+  padding: 28px 24px 22px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-dense);
+  animation: sheet-in 0.4s var(--ease-spring);
+}
+.role-alert-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--brand-yellow);
+  color: var(--brand-navy);
+}
+.role-alert h2 {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+}
+.role-alert p {
+  margin: 0;
+  line-height: 1.45;
+}
+.role-alert-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}

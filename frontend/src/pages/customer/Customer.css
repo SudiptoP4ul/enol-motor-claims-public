@@ -1,0 +1,517 @@
+/* Customer portal: Aviva page layout, macOS Liquid Glass materials. */
+
+.cust-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 96px; /* room for the floating theme switch */
+}
+
+/* Main */
+.cust-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px clamp(14px, 4vw, 32px) 0;
+  display: grid;
+  gap: 24px;
+}
+.cust-main > .notice {
+  margin: 0;
+}
+
+/* Vehicle switcher: one glass chip per insured vehicle, plus "Add vehicle" */
+.vehicle-switcher {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+}
+.vehicle-switcher::-webkit-scrollbar {
+  display: none;
+}
+.vehicle-chip {
+  flex: none;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 1px var(--glass-inner-light), 0 0 0 1px var(--glass-rim-soft);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring), background-color 0.2s ease;
+}
+.vehicle-chip:active {
+  transform: scale(0.96);
+}
+.vehicle-chip[aria-pressed="true"] {
+  background: var(--brand-navy);
+  color: #fff;
+}
+[data-theme="dark"] .vehicle-chip[aria-pressed="true"] {
+  background: var(--brand-yellow);
+  color: var(--brand-navy);
+}
+.vehicle-chip-add {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--divider);
+  color: var(--text-muted);
+}
+
+/* Policy summary */
+.policy-head {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--divider);
+}
+/* App-icon style tile: rounded square, soft Aviva-yellow gradient, glass highlight. */
+.policy-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #ffe970 0%, var(--brand-yellow) 50%, #f2bd00 100%);
+  color: var(--brand-navy);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(170, 110, 0, 0.25),
+    0 10px 24px -8px rgba(170, 120, 0, 0.55);
+}
+.policy-icon::after {
+  /* glossy sheen across the top half */
+  content: "";
+  position: absolute;
+  inset: 2px 2px 50%;
+  border-radius: 16px 16px 10px 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.policy-icon svg {
+  position: relative;
+  z-index: 1;
+}
+.policy-info {
+  flex: 1;
+  min-width: 0;
+}
+.policy-info h1 {
+  margin: 0 0 14px;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  font-weight: 400;
+}
+.policy-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+.policy-meta dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.policy-meta dd {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+}
+
+/* Two cards */
+.cust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 64px; /* the car sits half above its card */
+  align-items: start;
+}
+.vehicle-card,
+.todo-card,
+.history {
+  padding: 24px;
+}
+.vehicle-card {
+  padding-top: 0;
+}
+.car-wrap {
+  margin: -84px auto 4px;
+  max-width: 380px;
+}
+.car-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18));
+}
+.vehicle-name {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.vehicle-name span {
+  display: block;
+  font-weight: 400;
+}
+.vehicle-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* Vehicle year */
+.year-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--glass-bg-strong);
+  box-shadow: inset 0 1px 1px var(--glass-inner-light), 0 0 0 1px var(--glass-rim-soft);
+}
+
+/* Status pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-new {
+  background: rgba(59, 99, 230, 0.14);
+  color: var(--brand-blue);
+}
+.status-in_review {
+  background: rgba(200, 53, 74, 0.13);
+  color: var(--brand-red);
+}
+.status-decided {
+  background: rgba(31, 157, 85, 0.14);
+  color: var(--brand-green);
+}
+[data-theme="dark"] .status-new {
+  color: #9db3ff;
+}
+
+/* Policy holder */
+.holder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--divider);
+}
+.holder p {
+  margin: 0;
+}
+.holder > div {
+  flex: 1;
+  min-width: 0;
+}
+.report-button {
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* To do list */
+.todo-card h2,
+.history h2 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+}
+.todo-list,
+.history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.todo-list li {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--divider);
+}
+.todo-list li:first-child {
+  border-top: 0;
+}
+.todo-list strong,
+.history strong {
+  display: block;
+  font-size: 0.95rem;
+}
+.todo-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}
+.todo-check.done {
+  border-color: var(--brand-green);
+  background: var(--brand-green);
+}
+.todo-empty {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+/* Claim history */
+.history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--divider);
+}
+
+/* Set-up / edit profile form */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+}
+.profile-form-header {
+  padding: 22px 22px 4px;
+}
+.profile-form-header h2 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.profile-form-header p {
+  margin: 0;
+}
+.profile-form .form-section {
+  padding-left: 22px;
+  padding-right: 22px;
+}
+.profile-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 18px 22px;
+  border-top: 1px solid var(--divider);
+}
+.profile-form-footer .notice {
+  flex-basis: 100%;
+  margin: 0;
+}
+.setup-card {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+}
+.sheet .profile-form {
+  overflow-y: auto;
+}
+
+/* Mobile */
+@media (max-width: 820px) {
+  .cust-grid {
+    grid-template-columns: 1fr;
+    gap: 72px; /* each car overlaps its card top */
+  }
+  .todo-card {
+    margin-top: -40px;
+  }
+}
+@media (max-width: 560px) {
+  .policy-head {
+    gap: 14px;
+  }
+  .policy-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+  }
+  .policy-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Claim attachments */
+.attach {
+  display: grid;
+  gap: 8px;
+}
+.attach-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attach-item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+}
+.attach-thumb {
+  width: 92px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--glass-bg-strong);
+  box-shadow: 0 2px 8px var(--glass-shadow);
+}
+.attach-doc {
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.attach-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.74rem;
+  text-align: center;
+}
+.attach-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand-navy);
+  color: #fff;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.attach-add {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 92px;
+  height: 72px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--divider);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.attach-add span {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+.attach-add:hover,
+.attach-add:focus-within {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.attach-add input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Claim report (read-only) */
+.report-body {
+  display: grid;
+  gap: 16px;
+}
+.report-section h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 4px 0;
+  font-size: 0.9rem;
+}
+.report-item span:last-child {
+  text-align: right;
+  font-weight: 600;
+}
+.report-text {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--glass-bg-strong);
+  line-height: 1.45;
+}
+.report-note {
+  margin: 0;
+  font-size: 0.82rem;
+}
+.report-file {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.btn-danger {
+  background: #c62828;
+  border-color: #c62828;
+  color: #fff;
+}
+.btn-danger-outline {
+  color: #c62828;
+  border-color: rgba(198, 40, 40, 0.4);
+}
+[data-theme="dark"] .btn-danger-outline {
+  color: #ff7a7a;
+}
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.locked-note {
+  font-size: 0.78rem;
+}
+
+/* Remove a vehicle */
+.vehicle-actions {
+  display: flex;
+  gap: 6px;
+}
+.sheet.sheet-narrow {
+  width: min(440px, 100%);
+}
+.remove-vehicle {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+.remove-vehicle h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.remove-vehicle p {
+  margin: 0;
+  line-height: 1.45;
+}
+.remove-vehicle-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

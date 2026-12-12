@@ -1,0 +1,239 @@
+/* Shared pieces for customer and handler pages: sheets, form fields, switches, chips, small buttons. */
+.btn-small {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+}
+
+/* Pop-up sheet */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  /* No backdrop-filter here: it would stop the sheet inside from blurring the page. */
+  background: rgba(10, 14, 30, 0.4);
+  animation: fade-in 0.2s ease;
+}
+.sheet {
+  width: min(760px, 100%);
+  max-height: min(880px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg-dense);
+  --glass-blur: 40px;
+  animation: sheet-in 0.45s var(--ease-spring);
+}
+.sheet-header,
+.sheet-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+}
+.sheet-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--divider);
+}
+.sheet-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.sheet-close {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+.sheet-body {
+  overflow-y: auto;
+  padding: 6px 22px 10px;
+}
+.sheet-footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--divider);
+}
+.sheet-footer .notice {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.form-section {
+  margin: 0;
+  padding: 18px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+}
+.form-section:last-child {
+  border-bottom: 0;
+}
+.form-section legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.form-grid {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.field.wide,
+.chips.wide {
+  grid-column: 1 / -1;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 400;
+  font-size: 1rem; /* 16px stops iOS zooming into the field */
+  resize: vertical;
+}
+[data-theme="dark"] .field input,
+[data-theme="dark"] .field textarea {
+  background: rgba(0, 0, 0, 0.28);
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--brand-blue-bright);
+  box-shadow: 0 0 0 3px rgba(59, 99, 230, 0.25);
+}
+
+.insured-vehicle {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  box-shadow: inset 0 1px 1px var(--glass-inner-light), 0 0 0 1px var(--glass-rim-soft);
+}
+.insured-vehicle span {
+  font-size: 0.8rem;
+}
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  font-weight: 400;
+}
+[data-theme="dark"] .field select {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Apple-style switch */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.95rem;
+}
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.32);
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s var(--ease-spring);
+}
+.switch:checked {
+  background: #34c759;
+}
+.switch:checked::after {
+  transform: translateX(20px);
+}
+
+/* Damage chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--brand-navy);
+  border-color: var(--brand-navy);
+  color: #fff;
+}
+[data-theme="dark"] .chip[aria-pressed="true"] {
+  background: var(--brand-yellow);
+  border-color: var(--brand-yellow);
+  color: var(--brand-navy);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+
+
+@media (max-width: 560px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  /* The form becomes a bottom sheet on phones. */
+  .sheet-backdrop {
+    padding: 0;
+    align-items: end;
+  }
+  .sheet {
+    max-height: 92vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}

@@ -1,0 +1,135 @@
+/* Aviva-style yellow header with a small glass account capsule (customer and handler pages). */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--brand-yellow);
+  border-top: 4px solid var(--brand-navy);
+}
+.app-header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  height: 52px;
+  padding: 0 clamp(14px, 4vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.account {
+  position: relative;
+}
+/* Small clear-glass capsule, macOS style */
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  color: var(--brand-navy);
+  cursor: pointer;
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgba(25, 29, 100, 0.08), 0 4px 12px -4px rgba(25, 29, 100, 0.25);
+  transition: transform 0.3s var(--ease-spring), background-color 0.2s ease;
+}
+.account-button:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+.account-button:active {
+  transform: scale(0.96);
+}
+.account-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(320px, calc(100vw - 28px));
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-dense);
+  color: var(--text);
+  animation: sheet-in 0.3s var(--ease-spring);
+}
+.account-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.account-menu-head div {
+  display: grid;
+  min-width: 0;
+}
+.account-menu-head strong {
+  font-size: 1.05rem;
+}
+.account-menu-head small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-details {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+}
+.account-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+.account-details dt {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.account-details dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+.account-actions {
+  display: flex;
+  gap: 10px;
+}
+.account-actions .btn {
+  flex: 1;
+}
+.app-header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar-initials {
+  display: grid;
+  place-items: center;
+  background: var(--brand-navy);
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .account-name {
+    display: none;
+  }
+  .account-button {
+    padding: 0 10px 0 6px;
+  }
+}
