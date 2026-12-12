@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../lib/api";
 import { supabase } from "../../lib/supabase";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
 
 export interface LiveEvent {
   type: "claim.created" | "claim.assessed" | "claim.updated" | "claim.withdrawn";

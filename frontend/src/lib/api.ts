@@ -1,6 +1,8 @@
 import { supabase } from "./supabase";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
+const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:8000";
+/** The backend's address. On Render it may be a bare host name, so https:// is added. */
+export const API_BASE_URL = configured.startsWith("http") ? configured : `https://${configured}`;
 
 export class ApiError extends Error {
   constructor(

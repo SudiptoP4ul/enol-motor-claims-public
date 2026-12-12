@@ -1,8 +1,8 @@
-# Render Blueprint: Render → New → Blueprint → pick this repo.
-# Values marked `sync: false` are secrets/URLs you type into the Render dashboard.
+# Render Blueprint: Render, New, Blueprint, then pick this repo.
+# Two services: the API (Python) and the website (static, served from a CDN).
+# Only the secrets are typed into Render by hand (marked sync: false).
 
 services:
-  # FastAPI backend
   - type: web
     name: enol-api
     runtime: python
@@ -15,22 +15,22 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      - key: DATABASE_URL          # Supabase *Session pooler* connection string
+      - key: DATABASE_URL           # secret: Supabase "Session pooler" connection string
+        sync: false
+      - key: GROQ_API_KEY           # secret: AI suggestions, Jarvis and voice
         sync: false
       - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_JWT_SECRET   # leave empty unless using legacy JWT secret
-        sync: false
-      - key: FRONTEND_ORIGIN       # e.g. https://enol-web.onrender.com
-        sync: false
-      - key: HANDLER_EMAIL_DOMAINS # work domains allowed to register as handlers
+        value: https://lhaplbvfgdfkbtgdgcrw.supabase.co
+      - key: FRONTEND_ORIGIN        # the website's address, filled in by Render
+        fromService:
+          type: web
+          name: enol-web
+          property: host
+      - key: HANDLER_EMAIL_DOMAINS  # work domains allowed to register as handlers
         value: aviva.com
-      - key: HANDLER_SIGNUP_OPEN   # testing phase: any Google account; set false for live use
+      - key: HANDLER_SIGNUP_OPEN    # testing phase: any Google account; set false for live use
         value: "true"
-      - key: GROQ_API_KEY          # AI suggestions, Jarvis and voice (secret)
-        sync: false
 
-  # React frontend (static, free)
   - type: web
     name: enol-web
     runtime: static
@@ -38,7 +38,7 @@ services:
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     routes:
-      - type: rewrite              # let React Router handle every path
+      - type: rewrite               # let the app handle every page address
         source: /*
         destination: /index.html
     headers:
@@ -52,9 +52,12 @@ services:
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
     envVars:
-      - key: VITE_SUPABASE_URL
-        sync: false
-      - key: VITE_SUPABASE_ANON_KEY
-        sync: false
-      - key: VITE_API_BASE_URL     # e.g. https://enol-api.onrender.com
-        sync: false
+      - key: VITE_SUPABASE_URL      # public
+        value: https://lhaplbvfgdfkbtgdgcrw.supabase.co
+      - key: VITE_SUPABASE_ANON_KEY # public "publishable" key, made to be used in browsers
+        value: sb_publishable_20PsxGiOrpjirM7vo238bA_AMddnAAQ
+      - key: VITE_API_BASE_URL      # the API's address, filled in by Render
+        fromService:
+          type: web
+          name: enol-api
+          property: host
