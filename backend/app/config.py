@@ -4,12 +4,14 @@ Nothing secret is hard-coded here. See backend/.env.example for the full list.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # backend/.env, found from this file, so it works whichever folder the app starts in.
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[1] / ".env", extra="ignore")
 
     # Postgres connection string from Supabase (use the *Session pooler* URL
     # on Render: the direct connection is IPv6-only).
