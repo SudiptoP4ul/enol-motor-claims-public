@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch, type JarvisAnswer, type VoiceAnswer } from "../../lib/api";
+import { useBackToClose } from "../../lib/backStack";
 import { useRecorder, useSpeaker } from "./useVoice";
 
 interface Message {
@@ -23,6 +24,7 @@ const SPEAKER_KEY = "enol.jarvisSpeaker";
 /** Floating assistant for handlers: ask about the claims by typing or by voice. */
 export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void }) {
   const [open, setOpen] = useState(false);
+  useBackToClose(open, () => setOpen(false));
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   // Replies to spoken questions are read aloud unless the handler turns the speaker off.

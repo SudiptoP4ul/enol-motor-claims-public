@@ -7,8 +7,7 @@
   border-top: 4px solid var(--brand-navy);
 }
 .app-header-inner {
-  max-width: 1440px;
-  margin: 0 auto;
+  /* Full width at any zoom: logo at the far left, account at the far right. */
   height: 52px;
   padding: 0 clamp(14px, 4vw, 32px);
   display: flex;

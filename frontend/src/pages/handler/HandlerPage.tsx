@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "../../components/AppShell";
 import { apiFetch, type HandlerClaim, type ReviewRequest } from "../../lib/api";
+import { useBackToClose } from "../../lib/backStack";
 import { ClaimList } from "./ClaimList";
 import { ClaimTiles } from "./ClaimTiles";
 import { Toolbar, type View } from "./Toolbar";
@@ -43,6 +44,7 @@ export function HandlerPage() {
   const all = claims.data ?? [];
   const shown = useMemo(() => applyFilters(all, filters), [all, filters]);
   const openClaim = all.find((c) => c.claim_id === openClaimId) ?? null;
+  useBackToClose(Boolean(openClaim), () => setOpenClaimId(null));
 
   // New filters start again from the first (highest priority) claim.
   useEffect(() => setTileIndex(0), [filters]);

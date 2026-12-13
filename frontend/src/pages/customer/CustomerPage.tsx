@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Car3D } from "../../components/Car3D";
 import { apiFetch, vehicleName, type ClaimSummary, type CustomerProfile, type Policy } from "../../lib/api";
+import { useBackToClose } from "../../lib/backStack";
 import { Avatar } from "../../components/Avatar";
 import { ClaimForm } from "./ClaimForm";
 import { ClaimReport } from "./ClaimReport";
@@ -47,6 +48,7 @@ export function CustomerPage() {
   const vehicleClaims = (claims.data ?? []).filter((c) => c.policy_number === policy?.policy_number);
   const latest = vehicleClaims[0] ?? null; // newest first
   const closeSheet = () => setSheet(null);
+  useBackToClose(Boolean(sheet), closeSheet);
   // Once a claim is reported, its vehicle's details (and the customer's name on it) can't be changed.
   const hasAnyClaim = (claims.data ?? []).length > 0;
   const vehicleLocked = vehicleClaims.length > 0;

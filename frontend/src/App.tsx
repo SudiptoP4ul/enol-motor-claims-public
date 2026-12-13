@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Backdrop } from "./components/Backdrop";
+import { EdgeSwipeBack } from "./components/EdgeSwipeBack";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { SplashScreen } from "./components/SplashScreen";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -26,6 +27,7 @@ export function App() {
   return (
     <>
       <Backdrop />
+      <EdgeSwipeBack />
       <ThemeToggle />
       <Suspense fallback={<div className="centered"><div className="spinner" role="status" aria-label="Loading" /></div>}>
       <Routes>

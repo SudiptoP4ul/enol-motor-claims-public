@@ -125,11 +125,13 @@ enol-motor-claims/
 | `lib/api.ts` | Calls the backend; the shapes of its data |
 | `lib/supabase.ts` | Google sign-in through Supabase |
 | `lib/sketchfab.ts` | Loads the 3D car viewer |
+| `lib/backStack.ts` | Back button and back swipe close the open panel before leaving the page |
 | `auth/` | Who is signed in, and where each role lands |
 | `theme/` | Light and dark mode |
 | `styles/` | Colours and shared styles |
 | `components/Header.tsx` | The yellow Aviva bar and account menu, on every page |
-| `components/Car3D.tsx` | The customer's car in 3D (`CarImage.tsx` draws one if there's no model) |
+| `components/EdgeSwipeBack.tsx` | iPhone home-screen app: swipe from the left edge to go back |
+| `components/Car3D.tsx` | The claimant's car in 3D (`CarImage.tsx` draws one if there's no model) |
 | `components/` (others) | Splash screen, logo, page background, theme switch, page guards |
 | `pages/Login.tsx` | Log in or register as a Claimant or Handler |
 | `pages/AuthCallback.tsx` | Finishes Google sign-in |

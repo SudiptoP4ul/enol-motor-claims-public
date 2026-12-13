@@ -46,7 +46,9 @@ export function AuthCallback() {
         }
         const profile = await refreshProfile();
         if (!profile?.role) throw new Error("Please choose Claimant or Liability Handler and try again.");
-        navigate(homePathFor(profile.role), { replace: true });
+        // Leave the login page behind the home page, so Back goes there, not to Google.
+        navigate("/login", { replace: true });
+        navigate(homePathFor(profile.role));
       } catch (error) {
         await signOut();
         const message = error instanceof ApiError || error instanceof Error ? error.message : "Sign-in failed.";

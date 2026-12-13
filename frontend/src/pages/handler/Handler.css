@@ -728,6 +728,27 @@
 .claim-table tbody tr {
   cursor: pointer;
 }
+/* Liquid-glass line between rows: a soft shade with a bright highlight under it, fading out at both ends. */
+.claim-table {
+  --row-shade: rgba(20, 28, 51, 0.1);
+  --row-light: rgba(255, 255, 255, 0.75);
+}
+[data-theme="dark"] .claim-table {
+  --row-shade: rgba(0, 0, 0, 0.45);
+  --row-light: rgba(255, 255, 255, 0.13);
+}
+.claim-table tbody tr + tr td {
+  background-image: linear-gradient(var(--row-shade), var(--row-shade)), linear-gradient(var(--row-light), var(--row-light));
+  background-size: 100% 1px;
+  background-position: 0 0, 0 1px;
+  background-repeat: no-repeat;
+}
+.claim-table tbody tr + tr td:first-child {
+  background-image: linear-gradient(90deg, transparent, var(--row-shade) 70%), linear-gradient(90deg, transparent, var(--row-light) 70%);
+}
+.claim-table tbody tr + tr td:last-child {
+  background-image: linear-gradient(90deg, var(--row-shade) 30%, transparent), linear-gradient(90deg, var(--row-light) 30%, transparent);
+}
 .claim-table tbody tr:hover td,
 .claim-table tbody tr:focus-visible td {
   background: var(--field-bg);

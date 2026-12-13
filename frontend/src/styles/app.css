@@ -270,3 +270,26 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* iPhone back swipe (home-screen app): a glass arrow that follows the finger from the left edge. */
+.edge-back {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--brand-navy);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 6px 18px -6px rgba(10, 14, 30, 0.45);
+  pointer-events: none;
+  transition: background-color 0.15s ease;
+}
+.edge-back.ready {
+  background: var(--brand-yellow);
+}

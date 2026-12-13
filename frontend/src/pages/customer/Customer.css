@@ -4,6 +4,8 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding-bottom: 96px; /* room for the floating theme switch */
+  /* The 3D viewer is drawn wider than its box (its edges are cut off); don't let that widen the page. */
+  overflow-x: clip;
 }
 
 /* Main */
@@ -130,6 +132,10 @@
   margin-top: 64px; /* the car sits half above its card */
   align-items: start;
 }
+/* Side by side, the shorter to-do card sits level with the middle of the vehicle card. */
+.cust-grid > .todo-card {
+  align-self: center;
+}
 .vehicle-card,
 .todo-card,
 .history {
@@ -206,6 +212,7 @@
 /* Policy holder */
 .holder {
   display: flex;
+  flex-wrap: wrap; /* on narrow phones the buttons move under the name instead of off the card */
   align-items: center;
   gap: 12px;
   padding: 14px 0;
@@ -492,7 +499,11 @@
 /* Remove a vehicle */
 .vehicle-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+.vehicle-actions .btn {
+  white-space: nowrap;
 }
 .sheet.sheet-narrow {
   width: min(440px, 100%);
