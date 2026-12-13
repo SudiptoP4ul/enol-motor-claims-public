@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useCanGoBack } from "../lib/backStack";
+import { useKeepOnScreen } from "../lib/keepOnScreen";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 import "./Header.css";
@@ -45,6 +46,8 @@ export function AccountHeader({ name, email, avatarUrl, details, onEditProfile, 
   const { signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useKeepOnScreen(panelRef, open);
   const firstName = name?.split(" ")[0] ?? "Account";
 
   // Close the menu when clicking anywhere else, or pressing Escape.
@@ -83,7 +86,7 @@ export function AccountHeader({ name, email, avatarUrl, details, onEditProfile, 
             </button>
 
             {open && (
-              <div className="account-menu glass" role="menu">
+              <div className="account-menu glass" role="menu" ref={panelRef}>
                 <div className="account-menu-head">
                   <Avatar name={name} url={avatarUrl} size={48} />
                   <div>

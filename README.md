@@ -126,6 +126,7 @@ enol-motor-claims/
 | `lib/supabase.ts` | Google sign-in through Supabase |
 | `lib/sketchfab.ts` | Loads the 3D car viewer |
 | `lib/backStack.ts` | Back button and back swipe close the open panel before leaving the page |
+| `lib/keepOnScreen.ts` | Slides a dropdown menu back inside the screen on small phones |
 | `auth/` | Who is signed in, and where each role lands |
 | `theme/` | Light and dark mode |
 | `styles/` | Colours and shared styles |

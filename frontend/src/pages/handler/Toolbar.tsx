@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LIABILITY_LABEL, type Liability } from "../../lib/api";
+import { useKeepOnScreen } from "../../lib/keepOnScreen";
 import { DEFAULT_FILTERS, FLAG_LABEL, type Filters, type Flag, type SortOrder, type StatusFilter, type ValueFilter } from "./filters";
 
 export type View = "tiles" | "list";
@@ -146,6 +147,8 @@ function Popover({ label, icon, tone, badge = 0, children }: {
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useKeepOnScreen(panelRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -166,7 +169,7 @@ function Popover({ label, icon, tone, badge = 0, children }: {
         {icon}
         {badge > 0 && <span className="icon-badge">{badge}</span>}
       </button>
-      {open && <div className="popover-panel glass">{children(() => setOpen(false))}</div>}
+      {open && <div className="popover-panel glass" ref={panelRef}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
