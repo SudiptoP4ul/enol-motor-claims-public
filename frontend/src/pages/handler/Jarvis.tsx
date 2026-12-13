@@ -106,8 +106,7 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
     return () => window.removeEventListener("keydown", onKey);
   }, [recorder]);
 
-  const status = recorder.recording ? `Listening… ${recorder.seconds}s · tap the mic to send`
-    : askByVoice.isPending ? "Transcribing and thinking…"
+  const status = askByVoice.isPending ? "Transcribing and thinking…"
     : ask.isPending ? "Thinking…"
     : speaker.speaking ? "Speaking…"
     : null;
@@ -177,8 +176,19 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
             <div ref={endRef} />
           </div>
 
-          {(status || recorder.error) && (
-            <p className={`jarvis-status${recorder.recording ? " is-recording" : ""}`} role="status">
+          {recorder.recording ? (
+            <div className="jarvis-listening" role="status" aria-label={`Listening, ${recorder.seconds} seconds. Tap the mic to send.`}>
+              <span className="jarvis-dot" aria-hidden="true" />
+              {/* Live voice meter: each bar is how loud you were a moment ago, newest on the right. */}
+              <span className="voice-meter" aria-hidden="true">
+                {recorder.levels.map((level, i) => (
+                  <i key={i} style={{ transform: `scaleY(${Math.max(0.08, level)})` }} />
+                ))}
+              </span>
+              <span className="jarvis-listening-time">{recorder.seconds}s · tap the mic to send</span>
+            </div>
+          ) : (status || recorder.error) && (
+            <p className="jarvis-status" role="status">
               {recorder.error ?? status}
             </p>
           )}

@@ -31,6 +31,18 @@ function recordingType(): string | undefined {
   return ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
 }
 
+/**
+ * iPhone audio routing (Safari's Audio Session API). While the microphone is on, iOS
+ * uses "phone call" audio and plays sound through the quiet earpiece; switching back
+ * to "playback" sends replies to the loudspeaker. Other browsers ignore this.
+ */
+function audioSession(type: "play-and-record" | "playback") {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = type;
+}
+
+const LEVEL_BARS = 24; // how many recent loudness readings the meter shows
+
 /** Records a spoken question from the microphone. Nothing is recorded until start() is called. */
 export function useRecorder() {
   const [recording, setRecording] = useState(false);
@@ -40,13 +52,45 @@ export function useRecorder() {
   const chunks = useRef<Blob[]>([]);
   const finished = useRef<((audio: Blob | null) => void) | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Live loudness (0..1) for the voice meter, newest last.
+  const [levels, setLevels] = useState<number[]>(() => new Array(LEVEL_BARS).fill(0));
+  const meter = useRef<{ context: AudioContext; frame: number } | null>(null);
 
   const release = useCallback(() => {
     window.clearInterval(timer.current);
     recorder.current?.stream.getTracks().forEach((track) => track.stop()); // turns the microphone off
     recorder.current = null;
+    if (meter.current) {
+      cancelAnimationFrame(meter.current.frame);
+      meter.current.context.close().catch(() => {});
+      meter.current = null;
+    }
+    setLevels(new Array(LEVEL_BARS).fill(0));
+    audioSession("playback"); // back to the loudspeaker for the reply
     setRecording(false);
   }, []);
+
+  /** Measures the microphone's loudness about 20 times a second for the meter. */
+  const watchLevel = (context: AudioContext, stream: MediaStream) => {
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 512;
+    context.createMediaStreamSource(stream).connect(analyser); // listen only, never to the speaker
+    const samples = new Uint8Array(analyser.fftSize);
+    let last = 0;
+    const tick = (now: number) => {
+      if (!meter.current) return;
+      if (now - last > 50) {
+        last = now;
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (const s of samples) sum += ((s - 128) / 128) ** 2;
+        const loudness = Math.min(1, Math.sqrt(sum / samples.length) * 4); // speech sits around 0.2-0.8
+        setLevels((old) => [...old.slice(1), loudness]);
+      }
+      meter.current.frame = requestAnimationFrame(tick);
+    };
+    meter.current!.frame = requestAnimationFrame(tick);
+  };
 
   /** Starts recording; resolves with the audio when stop() is called (or null if cancelled). */
   const start = useCallback(async (): Promise<Blob | null> => {
@@ -55,12 +99,23 @@ export function useRecorder() {
       setError("This browser can't record audio. Please type your question.");
       return null;
     }
+    // Created now, while still inside the tap, so iPhones allow it.
+    const AudioContextClass = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const context = AudioContextClass ? new AudioContextClass() : null;
+    audioSession("play-and-record");
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch {
+      context?.close().catch(() => {});
+      audioSession("playback");
       setError("Microphone access was blocked. Allow it in the browser's address bar, or type your question.");
       return null;
+    }
+    if (context) {
+      meter.current = { context, frame: 0 };
+      context.resume().catch(() => {});
+      watchLevel(context, stream);
     }
     const type = recordingType();
     const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
@@ -91,7 +146,7 @@ export function useRecorder() {
   }, [stop]);
 
   useEffect(() => () => cancel(), [cancel]); // never leave the microphone on
-  return { recording, seconds, error, start, stop, cancel };
+  return { recording, seconds, levels, error, start, stop, cancel };
 }
 
 /** Reads replies aloud: the natural Groq voice, or the browser's own voice if that's unavailable. */
@@ -138,7 +193,7 @@ export function useSpeaker() {
     audio.src = silentWav();
     audio.play().catch(() => {});
     if (window.speechSynthesis) {
-      const quiet = new SpeechSynthesisUtterance(" ");
+      const quiet = new SpeechSynthesisUtterance("ok");
       quiet.volume = 0;
       window.speechSynthesis.speak(quiet);
     }
@@ -161,12 +216,22 @@ export function useSpeaker() {
     setSpeaking(true);
     try {
       const wav = await apiPostForBlob("/api/handler/jarvis/speak", { text: text.slice(0, 400) });
+      audioSession("playback");
       const audio = getPlayer();
       clip.current = URL.createObjectURL(wav);
       audio.src = clip.current;
+      let started = false;
+      audio.onplaying = () => (started = true);
       audio.onended = () => stop();
       audio.onerror = () => browserVoice(text); // broken audio: use the browser voice
       await audio.play();
+      // Some phones accept play() but never actually start: fall back after 5 seconds.
+      window.setTimeout(() => {
+        if (!started && clip.current === audio.src) {
+          audio.pause();
+          browserVoice(text);
+        }
+      }, 5000);
     } catch {
       browserVoice(text); // daily limit reached, offline, or playback blocked
     }

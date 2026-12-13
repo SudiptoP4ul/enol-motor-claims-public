@@ -49,21 +49,21 @@ export function Overview({ claims }: { claims: HandlerClaim[] }) {
         </Widget>
       ))}
 
-      <Widget size="small" title="Liability">
-        <Donut slices={liability} palette="liability" />
+      <Widget size="wide" title="Liability">
+        <RingGauges slices={liability} palette="liability" />
       </Widget>
-      <Widget size="small" title="Status">
-        <Donut slices={status} palette="status" />
+      <Widget size="wide" title="Status">
+        <RingGauges slices={status} palette="status" />
       </Widget>
 
       <Widget size="wide" title="Arrivals by hour">
         <ArrivalsChart claims={claims} />
       </Widget>
       <Widget size="wide" title="Top causes">
-        <BarList rows={countBy(claims, (c) => c.decision?.cause_code ?? c.recommendation?.cause_code ?? "Not assessed")} />
+        <BarList total={claims.length} rows={countBy(claims, (c) => c.decision?.cause_code ?? c.recommendation?.cause_code ?? "Not assessed")} />
       </Widget>
       <Widget size="wide" title="Hotspots">
-        <BarList rows={countBy(claims, (c) => c.area)} />
+        <BarList total={claims.length} rows={countBy(claims, (c) => c.area)} />
       </Widget>
     </div>
   );
@@ -113,69 +113,53 @@ function countBy(claims: HandlerClaim[], key: (c: HandlerClaim) => string): Slic
     .map(([label, value]) => ({ key: label, label, value }));
 }
 
-/** A ring chart with a 2px gap between parts; the centre shows the total or the hovered part. */
-function Donut({ slices, palette }: { slices: Slice[]; palette: "liability" | "status" }) {
-  const [hovered, setHovered] = useState<string | null>(null);
+const percent = (value: number, total: number) => (total ? Math.round((value / total) * 100) : 0);
+
+/**
+ * Apple Batteries-widget style: one ring per group, filled to its share of all
+ * claims, with the count inside and the percentage and name underneath.
+ */
+function RingGauges({ slices, palette }: { slices: Slice[]; palette: "liability" | "status" }) {
   const total = slices.reduce((sum, s) => sum + s.value, 0);
-  const radius = 42;
+  const radius = 19;
   const circumference = 2 * Math.PI * radius;
-  const gap = slices.filter((s) => s.value > 0).length > 1 ? 2 : 0;
-  const focus = slices.find((s) => s.key === hovered);
-
-  let offset = 0;
-  const arcs = slices.map((s) => {
-    const length = total ? (s.value / total) * circumference : 0;
-    const arc = { ...s, length, start: offset };
-    offset += length;
-    return arc;
-  });
-
   return (
-    <div className="donut">
-      <svg viewBox="0 0 100 100" role="img" aria-label={slices.map((s) => `${s.label} ${s.value}`).join(", ")}>
-        <circle cx="50" cy="50" r={radius} className="donut-track" />
-        {arcs.filter((a) => a.value > 0).map((a) => (
-          <circle
-            key={a.key}
-            cx="50"
-            cy="50"
-            r={radius}
-            className={`donut-arc fill-${palette}-${a.key}${hovered && hovered !== a.key ? " is-dim" : ""}`}
-            strokeDasharray={`${Math.max(0.5, a.length - gap)} ${circumference}`}
-            strokeDashoffset={-a.start}
-            onMouseEnter={() => setHovered(a.key)}
-            onMouseLeave={() => setHovered(null)}
-          />
-        ))}
-        <text x="50" y="49" textAnchor="middle" className="donut-value">{focus ? focus.value : total}</text>
-        <text x="50" y="62" textAnchor="middle" className="donut-label">{focus ? focus.label : "claims"}</text>
-      </svg>
-      <ul className="legend">
-        {slices.map((s) => (
-          <li key={s.key} onMouseEnter={() => setHovered(s.key)} onMouseLeave={() => setHovered(null)}>
-            <span className={`swatch fill-${palette}-${s.key}`} aria-hidden="true" />
-            <span>{s.label}</span>
-            <strong>{s.value}</strong>
-            <small className="muted">{total ? Math.round((s.value / total) * 100) : 0}%</small>
+    <ul className="rings" role="img" aria-label={slices.map((s) => `${s.label}: ${s.value}, ${percent(s.value, total)}%`).join("; ")}>
+      {slices.map((s) => {
+        const share = total ? s.value / total : 0;
+        return (
+          <li key={s.key} title={`${s.label}: ${s.value} of ${total}`}>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r={radius} className="ring-track" />
+              {share > 0 && (
+                <circle cx="24" cy="24" r={radius} className={`ring-fill fill-${palette}-${s.key}`}
+                  strokeDasharray={`${Math.max(0.01, share) * circumference} ${circumference}`} />
+              )}
+              <text x="24" y="24" className="ring-count">{s.value}</text>
+            </svg>
+            <strong className="ring-percent">{percent(s.value, total)}%</strong>
+            <small className="muted">{s.label}</small>
           </li>
-        ))}
-      </ul>
-    </div>
+        );
+      })}
+    </ul>
   );
 }
 
-/** Horizontal bars, one hue, each labelled with its count. */
-function BarList({ rows }: { rows: Slice[] }) {
+/** Batteries-list style: name and count over a thick rounded "charge" bar, longest first. */
+function BarList({ rows, total }: { rows: Slice[]; total: number }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ul className="bar-list">
       {rows.map((r) => (
-        <li key={r.key} title={`${r.label}: ${r.value}`}>
+        <li key={r.key} title={`${r.label}: ${r.value} of ${total} claims`}>
           <span className="bar-label">{r.label}</span>
+          <span className="bar-value">
+            <strong>{r.value}</strong> <small className="muted">{percent(r.value, total)}%</small>
+          </span>
           <span className="bar-track">
             <span className="bar-fill" style={{ width: `${(r.value / max) * 100}%` }} />
           </span>
-          <strong className="bar-value">{r.value}</strong>
         </li>
       ))}
     </ul>
@@ -209,14 +193,15 @@ function ArrivalsChart({ claims }: { claims: HandlerClaim[] }) {
           const n = counts[hour];
           const barHeight = ((plotBottom - plotTop) * n) / max;
           const x = i * slot + (slot - barWidth) / 2;
-          const r = Math.min(4, barWidth / 2, barHeight);
           return (
             <g key={hour} onMouseEnter={() => setHovered(hour)} onMouseLeave={() => setHovered(null)}>
               <rect x={i * slot} y={0} width={slot} height={height} fill="transparent" />
               {n > 0 && (
-                <path
+                // Capsule column (rounded at both ends), at least as tall as it is wide.
+                <rect
                   className={`chart-bar${hovered === hour ? " is-hovered" : ""}`}
-                  d={`M${x},${plotBottom} V${plotBottom - barHeight + r} q0,-${r} ${r},-${r} h${barWidth - 2 * r} q${r},0 ${r},${r} V${plotBottom} Z`}
+                  x={x} y={plotBottom - Math.max(barHeight, barWidth)} width={barWidth} height={Math.max(barHeight, barWidth)}
+                  rx={barWidth / 2}
                 />
               )}
               {i % 3 === 0 && (

@@ -4,6 +4,7 @@ Recordings are never stored.
 
 import json
 import re
+import struct
 import uuid
 
 from app.services import ai
@@ -91,6 +92,27 @@ def say_friendly(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def fix_wav_sizes(wav: bytes) -> bytes:
+    """Write the real sizes into a WAV header.
+
+    The voice service streams its WAV, so the RIFF and data sizes are left as
+    placeholders (0xFFFFFFFF). Desktop browsers ignore that; iPhone Safari won't
+    play the file. The data section is always last, so it runs to the end.
+    """
+    if len(wav) < 12 or wav[:4] != b"RIFF" or wav[8:12] != b"WAVE":
+        return wav
+    fixed = bytearray(wav)
+    struct.pack_into("<I", fixed, 4, len(wav) - 8)
+    at = 12
+    while at + 8 <= len(wav):
+        chunk, size = wav[at:at + 4], struct.unpack_from("<I", wav, at + 4)[0]
+        if chunk == b"data":
+            struct.pack_into("<I", fixed, at + 4, len(wav) - at - 8)
+            break
+        at += 8 + size + (size % 2)  # sections are padded to an even length
+    return bytes(fixed)
+
+
 def speak(text: str, voice: str = DEFAULT_VOICE) -> bytes:
     """A short reply as WAV audio (raises ai.LLMUnavailable, or ai.LLMBusy at the daily limit)."""
     text = say_friendly(text)[:MAX_SPOKEN_CHARS]
@@ -98,4 +120,5 @@ def speak(text: str, voice: str = DEFAULT_VOICE) -> bytes:
         raise ai.LLMUnavailable("Nothing to say")
     body = json.dumps({"model": TEXT_TO_SPEECH_MODEL, "input": text,
                        "voice": voice if voice in VOICES else DEFAULT_VOICE, "response_format": "wav"}).encode()
-    return ai.send("/audio/speech", body, "application/json", timeout=45, label=TEXT_TO_SPEECH_MODEL)
+    wav = ai.send("/audio/speech", body, "application/json", timeout=45, label=TEXT_TO_SPEECH_MODEL)
+    return fix_wav_sizes(wav)

@@ -939,44 +939,62 @@
   font-size: 0.82rem;
 }
 
-.donut {
+/* Ring gauges (Apple Batteries widget): one ring per group, count inside, % below. */
+.rings {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.donut svg {
-  display: block;
+.rings li {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  text-align: center;
+}
+.rings svg {
   width: 100%;
-  max-width: 120px;
-  margin: 0 auto;
-  transform: rotate(-90deg);
+  max-width: 64px;
+  margin-bottom: 4px;
 }
-.donut svg text {
-  transform: rotate(90deg);
-  transform-origin: 50px 50px;
-}
-.donut-track {
+.ring-track {
   fill: none;
   stroke: var(--field-bg);
-  stroke-width: 12;
+  stroke-width: 5;
 }
-.donut-arc {
+.ring-fill {
   fill: none;
-  stroke-width: 12;
-  cursor: pointer;
-  transition: opacity 0.15s ease;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 24px 24px;
+  transition: stroke-dasharray 0.6s var(--ease-spring);
 }
-.donut-arc.is-dim {
-  opacity: 0.35;
-}
-.donut-value {
+.ring-count {
   fill: var(--text);
-  font-size: 20px;
+  font-size: 12px;
   font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
 }
-.donut-label {
-  fill: var(--text-muted);
-  font-size: 8.5px;
+.ring-percent {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
+.rings small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+}
+
 .fill-liability-fault { stroke: var(--ring-fault); background: var(--ring-fault); }
 .fill-liability-nonfault { stroke: var(--ring-nonfault); background: var(--ring-nonfault); }
 .fill-liability-split { stroke: var(--ring-split); background: var(--ring-split); }
@@ -984,33 +1002,10 @@
 .fill-status-in_review { stroke: var(--seg-review); background: var(--seg-review); }
 .fill-status-decided { stroke: var(--seg-decided); background: var(--seg-decided); }
 
-.legend {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.78rem;
-}
-.legend li {
-  display: grid;
-  grid-template-columns: 10px 1fr auto auto;
-  align-items: center;
-  gap: 6px;
-}
-.legend small {
-  min-width: 28px;
-  text-align: right;
-}
-.swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
+/* Batteries-list style: name and count on top, a thick rounded "charge" bar below. */
 .bar-list {
   display: grid;
-  gap: 8px;
+  gap: 11px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1018,30 +1013,31 @@
 }
 .bar-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 8px;
 }
 .bar-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.bar-value {
+  font-variant-numeric: tabular-nums;
+}
 .bar-track {
-  height: 8px;
-  border-radius: 4px;
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 999px;
   background: var(--field-bg);
   overflow: hidden;
 }
 .bar-fill {
   display: block;
   height: 100%;
-  border-radius: 4px;
-  background: var(--seg-new);
-}
-.bar-value {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--seg-new) 75%, white), var(--seg-new));
+  transition: width 0.6s var(--ease-spring);
 }
 
 .arrivals {
@@ -1469,9 +1465,53 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
-.jarvis-status.is-recording {
-  color: #d63c42;
+/* While listening: a red dot, the live voice meter, and the timer. */
+.jarvis-listening {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 16px;
+  font-size: 0.8rem;
   font-weight: 600;
+  color: #d63c42;
+}
+.jarvis-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d63c42;
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+@keyframes rec-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.voice-meter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+}
+.voice-meter i {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff6b6b, #d63c42);
+  transform-origin: center;
+  transition: transform 0.08s linear;
+}
+.jarvis-listening-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jarvis-dot {
+    animation: none;
+  }
 }
 .jarvis-mic {
   position: relative;

@@ -1,3 +1,5 @@
+import struct
+
 import pytest
 
 from app.services import ai, voice
@@ -54,3 +56,25 @@ def test_speech_is_short_and_uses_a_known_voice(monkeypatch):
     import json
     body = json.loads(sent["body"])
     assert len(body["input"]) <= voice.MAX_SPOKEN_CHARS and body["voice"] == voice.DEFAULT_VOICE
+
+
+def _streamed_wav(samples: int, extra_chunk: bytes = b"") -> bytes:
+    """A WAV like the voice service sends: real audio, placeholder sizes."""
+    fmt = b"fmt " + struct.pack("<IHHIIHH", 16, 1, 1, 24000, 48000, 2, 16)
+    return b"RIFF" + b"\xff\xff\xff\xff" + b"WAVE" + fmt + extra_chunk + b"data" + b"\xff\xff\xff\xff" + b"\x00\x01" * samples
+
+
+def test_wav_sizes_are_written_so_iphones_can_play_it():
+    wav = _streamed_wav(100, extra_chunk=b"LIST" + struct.pack("<I", 26) + b"INFOISFT" + struct.pack("<I", 14) + b"Lavf61.7.100\x00\x00")
+    fixed = voice.fix_wav_sizes(wav)
+    assert len(fixed) == len(wav)
+    assert struct.unpack_from("<I", fixed, 4)[0] == len(wav) - 8
+    data_at = fixed.find(b"data")
+    assert struct.unpack_from("<I", fixed, data_at + 4)[0] == 200  # 100 samples x 2 bytes
+    assert fixed[data_at + 8:] == wav[data_at + 8:]  # the audio itself is untouched
+
+
+def test_wav_without_extra_sections_and_non_wav_are_handled():
+    fixed = voice.fix_wav_sizes(_streamed_wav(10))
+    assert struct.unpack_from("<I", fixed, fixed.find(b"data") + 4)[0] == 20
+    assert voice.fix_wav_sizes(b"not audio") == b"not audio"
