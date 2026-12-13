@@ -1,4 +1,7 @@
-"""Endpoints about the signed-in user."""
+"""The signed-in person's own account: who they are, and choosing Claimant or Handler.
+
+The web address stays /api/me, the usual name for "the current user".
+"""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session
@@ -9,11 +12,11 @@ from app.models import Profile
 from app.schemas import ProfileOut, RoleRequest
 from app.services.roles import RoleNotAllowed, assign_role
 
-router = APIRouter(prefix="/api/me", tags=["me"])
+router = APIRouter(prefix="/api/me", tags=["account"])
 
 
 @router.get("", response_model=ProfileOut)
-def read_me(profile: Profile = Depends(get_current_profile)) -> Profile:
+def my_account(profile: Profile = Depends(get_current_profile)) -> Profile:
     return profile
 
 

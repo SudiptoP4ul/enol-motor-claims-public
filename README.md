@@ -95,7 +95,7 @@ enol-motor-claims/
 | `app/auth.py` | Checks the sign-in token on every request |
 | `app/models.py` | The database tables, as Python classes |
 | `app/schemas.py` | The shape of data going in and out of the API |
-| `app/api/me.py` | The signed-in user, choosing Claimant or Handler |
+| `app/api/account.py` | The signed-in person's own account (`/api/me`): who they are, choosing Claimant or Handler |
 | `app/api/customer.py` | Customer pages: profile, vehicles, claims, report, withdraw |
 | `app/api/handler.py` | Handler pages: claims, reviews, fresh AI suggestions, files, live updates |
 | `app/api/jarvis.py` | Jarvis questions, typed or spoken, and spoken replies |

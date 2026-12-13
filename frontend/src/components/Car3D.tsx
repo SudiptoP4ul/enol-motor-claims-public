@@ -35,20 +35,19 @@ const VIEWER_OPTIONS = {
   double_click: 0, // no double-click zoom either; dragging to rotate still works
 };
 
-/** Sketchfab's centred view already leaves room around the car; this trims it so the car fills the box. */
+/** Trims Sketchfab's roomy centred view so the car fills the box. */
 const MARGIN = 0.82;
-/** Camera height above the car, in degrees: a low three-quarter "showroom" view. */
+/** Camera height above the car, in degrees (a low "showroom" view). */
 const ELEVATION_DEG = 18;
-/** Show the car only after loading has been quiet this long, so a half-loaded close-up never shows. */
+/** Show the car once loading has been quiet this long (no half-loaded close-ups)... */
 const SHOW_AFTER_QUIET_MS = 2500;
 /** ...but never keep it hidden longer than this. */
 const SHOW_AT_LATEST_MS = 9000;
-/** The viewer is drawn larger than the visible box and its edges are cut off (see the CSS), because
- *  some built-in controls (a loading/timeline bar, the logo) can't be switched off. */
+/** The viewer is drawn this much larger than its box and the edges cut off, hiding controls that can't be switched off. */
 const BLEED_PX = 72;
-/** recenterCamera animates; wait for it to settle before adding the margin. */
+/** Wait for recenterCamera's animation to finish. */
 const RECENTER_SETTLE_MS = 1200;
-/** Wait this long after a loading pass finishes before framing (passes often arrive in bursts). */
+/** Wait this long after a loading pass before framing (passes come in bursts). */
 const LOAD_QUIET_MS = 400;
 
 interface Props {
@@ -58,13 +57,9 @@ interface Props {
 }
 
 /**
- * Interactive 3D model of the claimant's car (from Sketchfab).
- * Credit (required by the models' CC licences) is a small, faint link to the model's
- * page naming the author and licence; the iframe's accessible title says the same.
- * The viewer's own controls are switched off, and its edges are cut off so none can show.
- * Shown without a box: the model's own scene background is switched off, so the car
- * sits directly on the card. The drawn illustration shows while it loads, and stays
- * if no suitable model exists or the viewer cannot load.
+ * The claimant's car in 3D (Sketchfab), sitting straight on the card with no backdrop.
+ * The small ⓘ link credits the model's author (required by its CC licence).
+ * The drawn car shows instead if there is no model or the viewer can't load.
  */
 export function Car3D({ make, model, year }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -98,11 +93,9 @@ export function Car3D({ make, model, year }: Props) {
           success(api) {
             api.start();
 
-            // Our framing: remove the model's backdrop (background AND vignette, which
-            // alone still paints dark box-like edges) and centre the camera on the whole
-            // car, since many models save a close-up starting view.
-            // recenterCamera fits the whole car (as loaded so far), wherever the camera was,
-            // so re-framing after each pass never drifts further away.
+            // Remove the model's backdrop (background and vignette) and fit the whole car,
+            // as many models start close up. recenterCamera fits the car from anywhere,
+            // so re-framing after each loading pass never drifts.
             let shown = false;
             let showTimer: number | undefined;
             const show = () => {
@@ -126,9 +119,8 @@ export function Car3D({ make, model, year }: Props) {
               });
             };
 
-            // Same direction around the car, lowered to ELEVATION_DEG, at the fitted distance.
-            // The viewer is taller than the visible box (see BLEED_PX), so pull back by that much
-            // too, to keep the car inside the box. Sketchfab scenes are Z-up.
+            // Same side of the car, lowered to ELEVATION_DEG, pulled back by MARGIN and the
+            // hidden border (BLEED_PX) so it fits the visible box. Sketchfab scenes are Z-up.
             const showroomView = ({ position, target }: { position: number[]; target: number[] }) => {
               const visible = stageRef.current?.clientHeight || 1;
               const bleed = (visible + 2 * BLEED_PX) / visible;
@@ -143,10 +135,8 @@ export function Car3D({ make, model, year }: Props) {
               ];
             };
 
-            // A model loads in several passes, and a late pass (e.g. high-resolution
-            // textures) re-applies the creator's own camera and backdrop. So frame the
-            // car when the viewer is ready AND again after every later pass, waiting
-            // briefly for loading to go quiet first.
+            // Models load in passes, and a late pass can restore the creator's camera and
+            // backdrop, so frame again after every pass once loading goes quiet.
             let viewerReady = false;
             let timer: number | undefined;
             const frameSoon = () => {
@@ -175,8 +165,7 @@ export function Car3D({ make, model, year }: Props) {
     };
   }, [found]);
 
-  // The drawn car is only a fallback: when there is no 3D model for this car,
-  // or the viewer could not load. While the 3D model loads, a soft shimmer shows.
+  // While the model loads, a soft shimmer shows; the drawn car is the fallback.
   const noModel = !make || !model || lookup.isError || failed || (lookup.isSuccess && !lookup.data?.uid);
   const loading = !noModel && !ready;
 

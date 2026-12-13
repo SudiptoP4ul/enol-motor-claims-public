@@ -13,28 +13,24 @@ class Settings(BaseSettings):
     # backend/.env, found from this file, so it works whichever folder the app starts in.
     model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[1] / ".env", extra="ignore")
 
-    # Postgres connection string from Supabase (use the *Session pooler* URL
-    # on Render: the direct connection is IPv6-only).
+    # Supabase Postgres connection string (the "Session pooler" one: Render has no IPv6).
     database_url: str
 
-    # e.g. https://abcdefghijkl.supabase.co  (used to verify sign-in tokens)
+    # e.g. https://abcdefghijkl.supabase.co, used to check sign-in tokens.
     supabase_url: str
 
-    # Only needed for older Supabase projects that still sign tokens with a
-    # shared secret (HS256). Newer projects use public signing keys instead.
+    # Only for older Supabase projects that sign tokens with a shared secret.
     supabase_jwt_secret: str | None = None
 
-    # The web address of the React app, allowed by CORS.
-    frontend_origin: str = "http://localhost:5173"  # one address, or several separated by commas
+    # The website's address (or several, comma-separated), allowed to call the API.
+    frontend_origin: str = "http://localhost:5173"
 
-    # Who may register as a Liability Handler.
-    # In live use, only work emails from these domains (comma-separated), e.g. "aviva.com".
+    # Work email domains allowed to register as handlers, e.g. "aviva.com".
     handler_email_domains: str = ""
-    # Testing phase only: when true, any Google account may register as a handler.
+    # Testing only: any Google account may register as a handler.
     handler_signup_open: bool = False
 
-    # AI recommendations and the Jarvis assistant (Groq). Without a key, the rule-based
-    # classifier is used instead and Jarvis falls back to keyword search.
+    # Groq AI for suggestions and Jarvis. Without a key, keyword rules and search are used.
     groq_api_key: str | None = None
     groq_model: str | None = None  # optional: force a specific model
 

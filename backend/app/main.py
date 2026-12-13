@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import customer, handler, jarvis, me, vehicles
+from app.api import account, customer, handler, jarvis, vehicles
 from app.config import get_settings
 from app.services.live import hub
 
@@ -23,7 +23,7 @@ async def lifespan(_app: FastAPI):
 
 
 def full_address(value: str) -> str:
-    """The website's address. On Render it arrives as a short service name, e.g. "enol-web-lia5"."""
+    """The website's address. On Render it arrives as a short service name, e.g. "enol-web"."""
     if value.startswith("http"):
         return value
     return f"https://{value if '.' in value else value + '.onrender.com'}"
@@ -39,7 +39,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-app.include_router(me.router)
+app.include_router(account.router)
 app.include_router(customer.router)
 app.include_router(handler.router)
 app.include_router(jarvis.router)

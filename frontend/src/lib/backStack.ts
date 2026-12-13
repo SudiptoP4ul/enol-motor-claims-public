@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 /**
- * Back button / back swipe closes the panel on top (a review, a form, Jarvis)
- * before leaving the page, like a phone app.
- *
- * Opening a panel adds one step to the browser history (same address).
- * Back removes that step, and we close the panel. Closing a panel with its own
- * button removes the step quietly, so history never piles up.
+ * Back (button or swipe) closes the open panel before leaving the page, like a phone app.
+ * Opening a panel adds a history step at the same address; Back removes it and we close
+ * the panel. Closing with the panel's own button removes the step quietly.
  */
 type Entry = { id: number; close: () => void };
 
@@ -43,8 +40,7 @@ export function useBackToClose(isOpen: boolean, close: () => void) {
       const index = open.indexOf(entry);
       if (index === -1) return; // already closed by Back
       open.splice(index, 1);
-      // Closed by its own button: drop our history step. If the page has moved on
-      // (e.g. signed out), the step is no longer on top, so leave history alone.
+      // Closed by its own button: drop our step, unless the page has already moved on.
       if (window.history.state?.enolPanel === entry.id) {
         quietBacks += 1;
         window.history.back();
@@ -54,10 +50,7 @@ export function useBackToClose(isOpen: boolean, close: () => void) {
   }, [isOpen]);
 }
 
-/**
- * True when Back stays inside the app: a panel is open, or there is an earlier
- * page of ours (React Router numbers its pages; 0 is where this visit began).
- */
+/** True when Back stays inside the app: a panel is open, or there is an earlier page (React Router's idx > 0). */
 export function useCanGoBack(): boolean {
   const location = useLocation();
   const check = () => open.length > 0 || (window.history.state?.idx ?? 0) > 0;
