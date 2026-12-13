@@ -35,8 +35,14 @@ const VIEWER_OPTIONS = {
   double_click: 0, // no double-click zoom either; dragging to rotate still works
 };
 
-/** After centring on the whole car, pull back a little more so it never touches the edges while spinning. */
-const MARGIN = 1.15;
+/** Sketchfab's centred view already leaves room around the car; this trims it so the car fills the box. */
+const MARGIN = 0.82;
+/** Camera height above the car, in degrees: a low three-quarter "showroom" view. */
+const ELEVATION_DEG = 18;
+/** Show the car only after loading has been quiet this long, so a half-loaded close-up never shows. */
+const SHOW_AFTER_QUIET_MS = 2500;
+/** ...but never keep it hidden longer than this. */
+const SHOW_AT_LATEST_MS = 9000;
 /** The viewer is drawn larger than the visible box and its edges are cut off (see the CSS), because
  *  some built-in controls (a loading/timeline bar, the logo) can't be switched off. */
 const BLEED_PX = 72;
@@ -52,7 +58,7 @@ interface Props {
 }
 
 /**
- * Interactive 3D model of the customer's car (from Sketchfab).
+ * Interactive 3D model of the claimant's car (from Sketchfab).
  * Credit (required by the models' CC licences) is a small, faint link to the model's
  * page naming the author and licence; the iframe's accessible title says the same.
  * The viewer's own controls are switched off, and its edges are cut off so none can show.
@@ -95,24 +101,46 @@ export function Car3D({ make, model, year }: Props) {
             // Our framing: remove the model's backdrop (background AND vignette, which
             // alone still paints dark box-like edges) and centre the camera on the whole
             // car, since many models save a close-up starting view.
+            // recenterCamera fits the whole car (as loaded so far), wherever the camera was,
+            // so re-framing after each pass never drifts further away.
+            let shown = false;
+            let showTimer: number | undefined;
+            const show = () => {
+              if (shown || cancelled) return;
+              shown = true;
+              setReady(true);
+            };
+            window.setTimeout(show, SHOW_AT_LATEST_MS);
+
             const frameCar = () => {
               api.setBackground({ transparent: true });
               api.setPostProcessing({ vignetteEnable: false });
               api.recenterCamera(() => {
                 window.setTimeout(() => {
                   api.getCameraLookAt((error, camera) => {
-                    if (!error) {
-                      // Pull back further by how much taller the viewer is than the visible box,
-                      // so the car keeps the same size inside the box.
-                      const visible = stageRef.current?.clientHeight || 1;
-                      const bleed = (visible + 2 * BLEED_PX) / visible;
-                      const position = camera.position.map((p, i) => camera.target[i] + (p - camera.target[i]) * MARGIN * bleed);
-                      api.setCameraLookAt(position, camera.target, 0);
-                    }
-                    if (!cancelled) setReady(true); // only now is the car shown
+                    if (!error) api.setCameraLookAt(showroomView(camera), camera.target, shown ? 0.6 : 0);
+                    window.clearTimeout(showTimer);
+                    showTimer = window.setTimeout(show, SHOW_AFTER_QUIET_MS);
                   });
                 }, RECENTER_SETTLE_MS);
               });
+            };
+
+            // Same direction around the car, lowered to ELEVATION_DEG, at the fitted distance.
+            // The viewer is taller than the visible box (see BLEED_PX), so pull back by that much
+            // too, to keep the car inside the box. Sketchfab scenes are Z-up.
+            const showroomView = ({ position, target }: { position: number[]; target: number[] }) => {
+              const visible = stageRef.current?.clientHeight || 1;
+              const bleed = (visible + 2 * BLEED_PX) / visible;
+              const [dx, dy, dz] = position.map((p, i) => p - target[i]);
+              const distance = Math.hypot(dx, dy, dz) * MARGIN * bleed;
+              const flat = Math.hypot(dx, dy) || 1;
+              const angle = (ELEVATION_DEG * Math.PI) / 180;
+              return [
+                target[0] + (dx / flat) * distance * Math.cos(angle),
+                target[1] + (dy / flat) * distance * Math.cos(angle),
+                target[2] + distance * Math.sin(angle),
+              ];
             };
 
             // A model loads in several passes, and a late pass (e.g. high-resolution
@@ -124,6 +152,7 @@ export function Car3D({ make, model, year }: Props) {
             const frameSoon = () => {
               if (!viewerReady || cancelled) return;
               window.clearTimeout(timer);
+              window.clearTimeout(showTimer); // more is loading: wait for the next framing before showing
               timer = window.setTimeout(frameCar, LOAD_QUIET_MS);
             };
             const onProgress = ({ progress }: { progress: number }) => progress >= 1 && frameSoon();
