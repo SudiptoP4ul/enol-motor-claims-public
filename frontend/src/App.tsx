@@ -16,7 +16,7 @@ const SIGN_IN_RETURN_PATH = "/auth/callback";
 
 export function App() {
   // Every full page load shows the splash, then stays on the same page: a refresh on
-  // the handler or customer page keeps you there (signed-out visitors go to the login
+  // the handler or claimant page keeps you there (signed-out visitors go to the login
   // page). Opening the site itself lands on the login page.
   const [splashFinished, setSplashFinished] = useState(false);
   const finishSplash = useCallback(() => setSplashFinished(true), []);
@@ -32,7 +32,7 @@ export function App() {
         <Route path="/login" element={<Login />} />
         <Route path={SIGN_IN_RETURN_PATH} element={<AuthCallback />} />
         <Route
-          path="/customer"
+          path="/claimant"
           element={
             <ProtectedRoute role="customer">
               <CustomerPage />
@@ -47,6 +47,7 @@ export function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/customer" element={<Navigate to="/claimant" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
       </Suspense>
