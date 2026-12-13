@@ -75,7 +75,9 @@ about a minute to wake up.
 
 ```
 enol-motor-claims/
+├── README.txt              short unzip-and-run guide
 ├── dev.py                  run the project on any computer (setup, seed, test, start)
+├── docs/                   code-map (files and links) and app-map (pages and features), SVG + PNG
 ├── render.yaml             how Render builds and runs the two services
 ├── data/enol_claims.json   the 50 sample ENOL claims
 ├── supabase/migrations/    the database, step by step (0001 … 0011)
