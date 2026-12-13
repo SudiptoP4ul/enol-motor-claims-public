@@ -22,7 +22,7 @@ export function ClaimAvatar({ claim, size = 48 }: { claim: HandlerClaim; size?: 
       className={`claim-avatar ring-${liability ?? "none"}`}
       style={{ width: size, height: size }}
       title={label}
-      aria-label={`${claim.customer_name ?? "Customer"}: ${label}`}
+      aria-label={`${claim.customer_name ?? "Claimant"}: ${label}`}
     >
       {claim.avatar_url && !photoFailed ? (
         <img src={claim.avatar_url} alt="" referrerPolicy="no-referrer" onError={() => setPhotoFailed(true)} />

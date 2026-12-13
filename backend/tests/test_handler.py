@@ -34,7 +34,7 @@ def test_quiet_claim_is_low_priority():
 def test_injury_vulnerability_and_value_raise_priority_with_reasons():
     p = priority_for(claim(injury_present=True, estimated_repair_cost_gbp=Decimal("16000")), vulnerable_customer=True, evidence_files=1)
     assert p.band == "High"
-    assert p.reasons[:3] == ["Bodily injury reported", "Vulnerable customer", "High value (£16,000)"]
+    assert p.reasons[:3] == ["Bodily injury reported", "Vulnerable claimant", "High value (£16,000)"]
 
 
 def test_unknown_value_is_a_reason_not_zero():

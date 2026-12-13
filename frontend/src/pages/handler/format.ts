@@ -9,7 +9,7 @@ export const formatTime = (iso: string) => timeFormat.format(new Date(iso));
 export const formatMoney = (value: string | null) => (value === null ? "Not known" : moneyFormat.format(Number(value)));
 
 /** The customer's name, or a neutral label when the sample data has it redacted. */
-export const customerLabel = (claim: HandlerClaim) => claim.customer_name ?? `Customer ${claim.customer_id}`;
+export const customerLabel = (claim: HandlerClaim) => claim.customer_name ?? `Claimant ${claim.customer_id}`;
 
 export const STATUS_TEXT = { new: "To review", in_review: "In review", decided: "Decided" } as const;
 

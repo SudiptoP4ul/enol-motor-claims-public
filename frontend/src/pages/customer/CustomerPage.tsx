@@ -122,7 +122,7 @@ export function CustomerPage() {
                     <dd>{policy.cover_type}</dd>
                   </div>
                   <div>
-                    <dt>Customer ID</dt>
+                    <dt>Claimant ID</dt>
                     <dd>{customer.customer_id}</dd>
                   </div>
                 </dl>

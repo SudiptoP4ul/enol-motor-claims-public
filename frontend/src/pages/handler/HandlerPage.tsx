@@ -59,14 +59,14 @@ export function HandlerPage() {
     apiFetch("/api/handler/assess-pending", { method: "POST" }).catch(() => undefined);
   }, []);
 
-  // Briefly announce claims that arrive, or are withdrawn by the customer, while the page is open.
+  // Briefly announce claims that arrive, or are withdrawn by the claimant, while the page is open.
   const showToast = (message: string) => setToast(message);
   useEffect(() => {
     if (lastNewClaim) showToast(`New claim ${lastNewClaim.claim_id}`);
   }, [lastNewClaim]);
   useEffect(() => {
     if (!lastWithdrawn) return;
-    showToast(`Claim ${lastWithdrawn.claim_id} was withdrawn by the customer`);
+    showToast(`Claim ${lastWithdrawn.claim_id} was withdrawn by the claimant`);
     setOpenClaimId((open) => (open === lastWithdrawn.claim_id ? null : open));
   }, [lastWithdrawn]);
   useEffect(() => {
@@ -98,7 +98,7 @@ export function HandlerPage() {
       {claims.data && (
         <div className={`workspace${overviewOpen ? "" : " overview-folded"}`}>
           <div className="workspace-main">
-            <Toolbar filters={filters} onChange={setFilters} shown={shown.length} view={view} onViewChange={setView} />
+            <Toolbar filters={filters} onChange={setFilters} view={view} onViewChange={setView} />
             <section className="claims-area">
               {view === "tiles" ? (
                 <ClaimTiles claims={shown} index={tileIndex} onIndexChange={setTileIndex} onOpen={(c) => setOpenClaimId(c.claim_id)} isNew={isNew} />

@@ -9,11 +9,11 @@ import type { RoleConflict } from "./AuthCallback";
 import "./Login.css";
 
 const ROLE_BUTTONS: { role: UserRole; label: string }[] = [
-  { role: "customer", label: "Customer" },
+  { role: "customer", label: "Claimant" },
   { role: "handler", label: "Liability Handler" },
 ];
 
-const ROLE_LABEL: Record<UserRole, string> = { customer: "Customer", handler: "Liability Handler" };
+const ROLE_LABEL: Record<UserRole, string> = { customer: "Claimant", handler: "Liability Handler" };
 
 /**
  * One page for both sign-up and log-in: Google creates the account on first use.

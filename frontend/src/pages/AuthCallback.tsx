@@ -45,7 +45,7 @@ export function AuthCallback() {
           await apiFetch<Profile>("/api/me/role", { method: "POST", body: { role: requestedRole } });
         }
         const profile = await refreshProfile();
-        if (!profile?.role) throw new Error("Please choose Customer or Liability Handler and try again.");
+        if (!profile?.role) throw new Error("Please choose Claimant or Liability Handler and try again.");
         navigate(homePathFor(profile.role), { replace: true });
       } catch (error) {
         await signOut();

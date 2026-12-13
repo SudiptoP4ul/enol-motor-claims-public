@@ -35,7 +35,7 @@ class RuleResult:
 # Checked in order; the first matching group wins. Words are matched in lower case.
 _RULES: list[tuple[tuple[str, ...], str, Liability, str]] = [
     (("parked", "while stationary at", "car was stationary when"),
-     "Parked or Stationary Vehicle Hit", Liability.NONFAULT, "Our customer's vehicle was parked or stopped."),
+     "Parked or Stationary Vehicle Hit", Liability.NONFAULT, "Our claimant's vehicle was parked or stopped."),
     (("vandal", "hit and run", "hit-and-run", "culprit", "unknown vehicle", "keyed", "deliberately"),
      "Malicious Damage / Hit-and-Run", Liability.NONFAULT, "Damage by an unknown or deliberate third party."),
     (("cyclist", "pedestrian", "bike", "walking"),
@@ -45,7 +45,7 @@ _RULES: list[tuple[tuple[str, ...], str, Liability, str]] = [
     (("skid", "ice", "icy", "aquaplan", "lost control", "spun", "slipped"),
      "Loss of Control (Weather / Speed)", Liability.FAULT, "The driver lost control of the vehicle."),
     (("revers", "backing out", "backed into"),
-     "Reversing Incident", Liability.FAULT, "Our customer was reversing."),
+     "Reversing Incident", Liability.FAULT, "Our claimant was reversing."),
     (("changing lanes", "changed lanes", "lane change", "overtak", "blind spot", "merging"),
      "Lane Change / Overtaking", Liability.SPLIT, "Contact during a lane change or overtake."),
     (("clipped", "side-swipe", "sideswipe", "parallel", "scraped along", "scratched the side", "side door",
@@ -56,9 +56,9 @@ _RULES: list[tuple[tuple[str, ...], str, Liability, str]] = [
     (("struck my rear", "hit my rear", "into my rear", "into the back of me", "into the back of my",
       "the back of my car", "hit me from behind", "rear-ended me", "stationary in traffic", "behind hit",
       "car behind", "behind drove", "behind did not stop", "behind didn't stop"),
-     "Rear-End Collision", Liability.NONFAULT, "Our customer was struck from behind."),
+     "Rear-End Collision", Liability.NONFAULT, "Our claimant was struck from behind."),
     (("into the back of", "rear-ended", "hit the car in front", "ran into the back"),
-     "Rear-End Collision", Liability.FAULT, "Our customer struck the vehicle in front."),
+     "Rear-End Collision", Liability.FAULT, "Our claimant struck the vehicle in front."),
 ]
 
 
@@ -94,7 +94,7 @@ def priority_for(claim: Claim, vulnerable_customer: bool, evidence_files: int = 
     if claim.tp_injury_indicated:
         points.append((15, "Third party injury indicated"))
     if vulnerable_customer:
-        points.append((25, "Vulnerable customer"))
+        points.append((25, "Vulnerable claimant"))
 
     cost = claim.estimated_repair_cost_gbp
     if cost is None:

@@ -23,7 +23,7 @@ export const FLAG_LABEL: Record<Flag, string> = {
   represented: "Represented",
   uncertain: "Uncertain",
   highPriority: "High priority",
-  fromCustomers: "Customer app",
+  fromCustomers: "Claimant app",
 };
 
 const FLAG_TEST: Record<Flag, (c: HandlerClaim) => boolean> = {

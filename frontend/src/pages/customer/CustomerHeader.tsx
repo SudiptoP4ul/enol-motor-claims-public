@@ -16,7 +16,7 @@ export function CustomerHeader({ customer, onEditProfile }: Props) {
 
   const details: [string, string][] = [
     ["Member since", formatDate(customer?.member_since ?? profile?.created_at ?? null)],
-    ["Customer ID", customer?.customer_id ?? profile?.account_id ?? "—"],
+    ["Claimant ID", customer?.customer_id ?? profile?.account_id ?? "—"],
     ["Insured vehicles", vehicles.length ? String(vehicles.length) : "Not set up yet"],
     // One row per vehicle: its policy number and cover.
     ...vehicles.map((v): [string, string] => [vehicleName(v), `${v.policy_number} · ${v.cover_type}`]),

@@ -263,15 +263,6 @@
   font-weight: 600;
   cursor: pointer;
 }
-.toolbar-count {
-  min-width: 28px;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Icon-only segmented control, like macOS */
 .view-toggle {
   display: inline-flex;
@@ -1311,9 +1302,6 @@
 @media (max-width: 560px) {
   .toolbar {
     gap: 6px;
-  }
-  .toolbar-count {
-    display: none;
   }
   /* Phones: the selected customer and one neighbour each side. */
   .avatar-strip .distance-2,

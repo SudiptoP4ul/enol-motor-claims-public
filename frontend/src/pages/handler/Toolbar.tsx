@@ -7,7 +7,6 @@ export type View = "tiles" | "list";
 interface Props {
   filters: Filters;
   onChange: (next: Filters) => void;
-  shown: number;
   view: View;
   onViewChange: (view: View) => void;
 }
@@ -17,8 +16,8 @@ const SORTS: { value: SortOrder; label: string }[] = [
   { value: "priority", label: "Priority" },
   { value: "value", label: "Repair value" },
   { value: "newest", label: "Newest first" },
-  { value: "customer-asc", label: "Customer ID, ascending" },
-  { value: "customer-desc", label: "Customer ID, descending" },
+  { value: "customer-asc", label: "Claimant ID, ascending" },
+  { value: "customer-desc", label: "Claimant ID, descending" },
 ];
 const STATUSES: { value: StatusFilter; label: string }[] = [
   { value: "open", label: "To review" },
@@ -34,7 +33,7 @@ const VALUES: { value: ValueFilter; label: string }[] = [
 ];
 
 /** Search, a sort menu and a filter panel (both icon buttons), and the tiles/list switch. */
-export function Toolbar({ filters, onChange, shown, view, onViewChange }: Props) {
+export function Toolbar({ filters, onChange, view, onViewChange }: Props) {
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value });
   const toggleFlag = (flag: Flag) =>
     set("flags", filters.flags.includes(flag) ? filters.flags.filter((f) => f !== flag) : [...filters.flags, flag]);
@@ -106,8 +105,6 @@ export function Toolbar({ filters, onChange, shown, view, onViewChange }: Props)
           </div>
         )}
       </Popover>
-
-      <span className="toolbar-count" aria-live="polite">{shown}</span>
 
       <div className="view-toggle" role="radiogroup" aria-label="View">
         <button type="button" role="radio" aria-checked={view === "tiles"} aria-label="Tiles" title="Tiles" onClick={() => onViewChange("tiles")}>

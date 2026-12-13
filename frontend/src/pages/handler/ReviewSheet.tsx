@@ -100,7 +100,7 @@ export function ReviewSheet({ claim, onClose, onSave }: Props) {
               {claim.loss_datetime && <Row label="Happened">{formatDate(claim.loss_datetime)} {formatTime(claim.loss_datetime)}</Row>}
               <Row label="Location">{claim.location ?? "—"}</Row>
               <Row label="Police">{claim.police_reported ? "Reported" : "Not reported"}</Row>
-              <Row label="Source">{claim.source === "customer_portal" ? "Customer app" : "Online ENOL"}</Row>
+              <Row label="Source">{claim.source === "customer_portal" ? "Claimant app" : "Online ENOL"}</Row>
             </Detail>
             <Detail title="Vehicle and policy">
               <Row label="Vehicle">{claim.vehicle}</Row>
@@ -116,7 +116,7 @@ export function ReviewSheet({ claim, onClose, onSave }: Props) {
               <Row label="Injured">{claim.tp_injury_indicated ? "Indicated" : "No"}</Row>
             </Detail>
             <Detail title="Injury and damage">
-              <Row label="Our customer">{claim.injury_present ? claim.injury_details || "Injured" : "No injury"}</Row>
+              <Row label="Our claimant">{claim.injury_present ? claim.injury_details || "Injured" : "No injury"}</Row>
               {claim.injury_present && <Row label="Medical help">{claim.injury_medical_attention ? "Yes" : "No"}</Row>}
               <Row label="Damage">{claim.damage_areas.join(", ") || "—"}</Row>
               <Row label="Estimate">{formatMoney(claim.estimated_repair_cost_gbp)}</Row>

@@ -19,7 +19,7 @@ export function ClaimList({ claims, onOpen, isNew }: Props) {
       <table className="claim-table">
         <thead>
           <tr>
-            <th>Customer</th>
+            <th>Claimant</th>
             <th>Received</th>
             <th>Liability</th>
             <th>Status</th>

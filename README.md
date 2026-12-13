@@ -3,7 +3,7 @@
 A liability triage tool for motor claims reported through Aviva's online ENOL journey
 (Electronic Notification of Loss).
 
-- **Customers** sign in with Google, add their cars, report claims with photos and documents,
+- **Claimants** sign in with Google, add their cars, report claims with photos and documents,
   view their reports, and withdraw claims that haven't been decided.
 - **Liability Handlers** see every claim with a priority, an AI-suggested liability
   (fault / non-fault / split) and cause code, what the AI read from each attachment, and a
@@ -93,7 +93,7 @@ enol-motor-claims/
 | `app/auth.py` | Checks the sign-in token on every request |
 | `app/models.py` | The database tables, as Python classes |
 | `app/schemas.py` | The shape of data going in and out of the API |
-| `app/api/me.py` | The signed-in user, choosing Customer or Handler |
+| `app/api/me.py` | The signed-in user, choosing Claimant or Handler |
 | `app/api/customer.py` | Customer pages: profile, vehicles, claims, report, withdraw |
 | `app/api/handler.py` | Handler pages: claims, reviews, fresh AI suggestions, files, live updates |
 | `app/api/jarvis.py` | Jarvis questions, typed or spoken, and spoken replies |
@@ -129,9 +129,9 @@ enol-motor-claims/
 | `components/Header.tsx` | The yellow Aviva bar and account menu, on every page |
 | `components/Car3D.tsx` | The customer's car in 3D (`CarImage.tsx` draws one if there's no model) |
 | `components/` (others) | Splash screen, logo, page background, theme switch, page guards |
-| `pages/Login.tsx` | Log in or register as a Customer or Handler |
+| `pages/Login.tsx` | Log in or register as a Claimant or Handler |
 | `pages/AuthCallback.tsx` | Finishes Google sign-in |
-| `pages/customer/CustomerPage.tsx` | The customer's home: cars, claims, to-do list |
+| `pages/customer/CustomerPage.tsx` | The claimant's home: cars, claims, to-do list |
 | `pages/customer/ClaimForm.tsx` | Report a claim, with photos and documents |
 | `pages/customer/ClaimReport.tsx` | View a submitted report, or withdraw it |
 | `pages/customer/ProfileForm.tsx` | First-time set-up, edit profile, add or edit a car |
