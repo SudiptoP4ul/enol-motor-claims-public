@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { currentLiability, LIABILITY_LABEL, type HandlerClaim, type Liability } from "../../lib/api";
 import { formatMoney, STATUS_TEXT } from "./format";
 
@@ -31,50 +31,73 @@ export function Overview({ claims }: { claims: HandlerClaim[] }) {
   }));
 
   return (
-    <div className="overview glass">
-      <header className="overview-hero">
-        <span className="hero-number">{open.length}</span>
-        <span className="hero-text">
-          <strong>open claims</strong>
-          <span className="muted">{formatMoney(String(openValue))} estimated repair</span>
-        </span>
-      </header>
+    <div className="overview widgets">
+      <Widget size="wide" title="Workload">
+        <div className="overview-hero">
+          <span className="hero-number">{open.length}</span>
+          <span className="hero-text">
+            <strong>open claims</strong>
+            <span className="muted">{formatMoney(String(openValue))} estimated repair</span>
+          </span>
+        </div>
+      </Widget>
 
-      <ul className="metrics">
-        {metrics.map((m) => (
-          <li key={m.key}>
-            <strong>{m.value}</strong>
-            <small className="muted">{m.label}</small>
-          </li>
-        ))}
-      </ul>
+      {metrics.map((m) => (
+        <Widget key={m.key} size="mini">
+          <strong className="mini-value">{m.value}</strong>
+          <small className="muted">{m.label}</small>
+        </Widget>
+      ))}
 
-      <div className="chart-pair">
-        <ChartCard title="Liability">
-          <Donut slices={liability} palette="liability" />
-        </ChartCard>
-        <ChartCard title="Status">
-          <Donut slices={status} palette="status" />
-        </ChartCard>
-      </div>
+      <Widget size="small" title="Liability">
+        <Donut slices={liability} palette="liability" />
+      </Widget>
+      <Widget size="small" title="Status">
+        <Donut slices={status} palette="status" />
+      </Widget>
 
-      <ChartCard title="Arrivals by hour">
+      <Widget size="wide" title="Arrivals by hour">
         <ArrivalsChart claims={claims} />
-      </ChartCard>
-      <ChartCard title="Top causes">
+      </Widget>
+      <Widget size="wide" title="Top causes">
         <BarList rows={countBy(claims, (c) => c.decision?.cause_code ?? c.recommendation?.cause_code ?? "Not assessed")} />
-      </ChartCard>
-      <ChartCard title="Hotspots">
+      </Widget>
+      <Widget size="wide" title="Hotspots">
         <BarList rows={countBy(claims, (c) => c.area)} />
-      </ChartCard>
+      </Widget>
     </div>
   );
 }
 
-function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+/** Tilt at most this many degrees towards the pointer. */
+const TILT_DEG = 10;
+
+/**
+ * An Apple-style widget card. With a mouse it tilts gently towards the pointer,
+ * with a light sheen that follows it (see .widget in Handler.css). Touch screens
+ * and "reduce motion" get a still card.
+ */
+function Widget({ size, title, children }: { size: "mini" | "small" | "wide"; title?: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+
+  const tilt = (event: PointerEvent<HTMLElement>) => {
+    const card = ref.current;
+    if (event.pointerType !== "mouse" || !card) return;
+    const box = card.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width; // 0..1 across
+    const y = (event.clientY - box.top) / box.height; // 0..1 down
+    card.style.setProperty("--tilt-x", `${(0.5 - y) * TILT_DEG}deg`);
+    card.style.setProperty("--tilt-y", `${(x - 0.5) * TILT_DEG}deg`);
+    card.style.setProperty("--glare-x", `${x * 100}%`);
+    card.style.setProperty("--glare-y", `${y * 100}%`);
+  };
+  const settle = () => {
+    ["--tilt-x", "--tilt-y", "--glare-x", "--glare-y"].forEach((name) => ref.current?.style.removeProperty(name));
+  };
+
   return (
-    <section className="chart-card">
-      <h3>{title}</h3>
+    <section ref={ref} className={`widget widget-${size}`} onPointerMove={tilt} onPointerLeave={settle}>
+      {title && <h3>{title}</h3>}
       {children}
     </section>
   );
