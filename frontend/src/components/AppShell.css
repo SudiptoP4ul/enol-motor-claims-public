@@ -7,4 +7,5 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: 24px clamp(12px, 3vw, 32px) 0;
+  overflow-wrap: break-word; /* long vehicle names or places never run off a card */
 }

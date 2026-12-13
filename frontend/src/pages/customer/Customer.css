@@ -15,6 +15,7 @@
   padding: 32px clamp(14px, 4vw, 32px) 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* never wider than the screen, whatever is inside */
+  overflow-wrap: break-word; /* a very long name breaks onto the next line instead of running off the card */
   gap: 24px;
 }
 .cust-main > .notice {
@@ -488,6 +489,10 @@
 }
 [data-theme="dark"] .btn-danger-outline {
   color: #ff7a7a;
+}
+.history li > div:first-child {
+  flex: 1 1 12rem; /* claim details take the room; can shrink and wrap a very long name */
+  min-width: 0;
 }
 .history-actions {
   display: flex;
