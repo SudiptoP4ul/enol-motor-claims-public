@@ -21,11 +21,8 @@ services:
         sync: false
       - key: SUPABASE_URL
         value: https://lhaplbvfgdfkbtgdgcrw.supabase.co
-      - key: FRONTEND_ORIGIN        # the website's address, filled in by Render
-        fromService:
-          type: web
-          name: enol-web
-          property: host
+      - key: FRONTEND_ORIGIN        # the website's address (several allowed, comma-separated)
+        value: https://enol-web.onrender.com,https://enol-web-lia5.onrender.com
       - key: HANDLER_EMAIL_DOMAINS  # work domains allowed to register as handlers
         value: aviva.com
       - key: HANDLER_SIGNUP_OPEN    # testing phase: any Google account; set false for live use

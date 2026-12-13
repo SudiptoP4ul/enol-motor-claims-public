@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str | None = None
 
     # The web address of the React app, allowed by CORS.
-    frontend_origin: str = "http://localhost:5173"
+    frontend_origin: str = "http://localhost:5173"  # one address, or several separated by commas
 
     # Who may register as a Liability Handler.
     # In live use, only work emails from these domains (comma-separated), e.g. "aviva.com".

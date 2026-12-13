@@ -34,7 +34,7 @@ app = FastAPI(title="ENOL – Motor Claims API", version="0.1.0", lifespan=lifes
 # Only our own frontend may call this API from a browser.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[full_address(get_settings().frontend_origin)],
+    allow_origins=[full_address(o.strip()) for o in get_settings().frontend_origin.split(",") if o.strip()],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
