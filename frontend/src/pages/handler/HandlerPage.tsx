@@ -32,7 +32,9 @@ export function HandlerPage() {
   const [toast, setToast] = useState<string | null>(null);
   // Claims that arrived since this handler's previous visit get a "New" tag.
   const [lastVisit] = useState(() => localStorage.getItem(LAST_VISIT_KEY));
-  useEffect(() => localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString()), []);
+  useEffect(() => {
+    localStorage.setItem(LAST_VISIT_KEY, new Date().toISOString());
+  }, []);
   const isNew = (claim: HandlerClaim) => lastVisit !== null && claim.enol_timestamp > lastVisit && claim.status !== "decided";
   // The overview can be folded away; the choice is remembered on this device.
   const [overviewOpen, setOverviewOpen] = useState(() => localStorage.getItem(OVERVIEW_KEY) !== "folded");
@@ -47,7 +49,9 @@ export function HandlerPage() {
   useBackToClose(Boolean(openClaim), () => setOpenClaimId(null));
 
   // New filters start again from the first (highest priority) claim.
-  useEffect(() => setTileIndex(0), [filters]);
+  useEffect(() => {
+    setTileIndex(0);
+  }, [filters]);
   useEffect(() => {
     if (tileIndex >= shown.length) setTileIndex(Math.max(0, shown.length - 1));
   }, [shown.length, tileIndex]);

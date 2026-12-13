@@ -19,7 +19,6 @@ const SUGGESTIONS = [
   "Which suggestions are uncertain?",
   "Open injury claims by insurer",
 ];
-const SPEAKER_KEY = "enol.jarvisSpeaker";
 
 /** Floating assistant for handlers: ask about the claims by typing or by voice. */
 export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void }) {
@@ -27,20 +26,18 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
   useBackToClose(open, () => setOpen(false));
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
-  // Replies to spoken questions are read aloud unless the handler turns the speaker off.
-  const [speakerOn, setSpeakerOn] = useState(() => localStorage.getItem(SPEAKER_KEY) !== "off");
   const endRef = useRef<HTMLDivElement>(null);
   const recorder = useRecorder();
   const speaker = useSpeaker();
 
   // The last few messages go along too, so follow-ups like "which of those…" make sense.
   const history = () => messages.slice(-6).map((m) => ({ role: m.role === "you" ? "handler" : "jarvis", text: m.text.slice(0, 2500) }));
-  const addAnswer = (answer: JarvisAnswer) =>
-    setMessages((m) => [...m, { role: "jarvis", text: answer.answer, spoken: answer.spoken, claimIds: answer.claim_ids, interpretedAs: answer.interpreted_as }]);
+  const addAnswer = (answer: JarvisAnswer, byVoice = false) =>
+    setMessages((m) => [...m, { role: "jarvis", text: answer.answer, spoken: answer.spoken, claimIds: answer.claim_ids, interpretedAs: answer.interpreted_as, byVoice }]);
 
   const ask = useMutation({
     mutationFn: (q: string) => apiFetch<JarvisAnswer>("/api/handler/jarvis", { method: "POST", body: { question: q, history: history() } }),
-    onSuccess: addAnswer,
+    onSuccess: (answer) => addAnswer(answer), // typed question: text reply only
     onError: (error) => setMessages((m) => [...m, { role: "jarvis", text: error.message }]),
   });
 
@@ -53,14 +50,21 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
     },
     onSuccess: ({ transcript, answer }) => {
       setMessages((m) => [...m, { role: "you", text: transcript, byVoice: true }]);
-      addAnswer(answer);
-      if (speakerOn) speaker.speak(answer.spoken || answer.answer);
+      addAnswer(answer, true);
+      speaker.speak(answer.spoken || answer.answer); // spoken question: always a spoken reply
     },
-    onError: (error) => setMessages((m) => [...m, { role: "jarvis", text: error.message }]),
+    onError: (error) => {
+      setMessages((m) => [...m, { role: "jarvis", text: error.message, byVoice: true }]);
+      speaker.speak(error.message);
+    },
   });
 
   const busy = ask.isPending || askByVoice.isPending;
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy, recorder.recording]);
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from smooth scrolling, and an effect
+    // that returns anything but a clean-up function crashes the page.
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, busy, recorder.recording]);
 
   // Closing the panel stops any recording or speech.
   useEffect(() => {
@@ -85,7 +89,9 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
   };
 
   // Tap once to start listening, tap again to send. Escape cancels.
+  // Each tap also unlocks audio, so the reply can be spoken when it arrives (iPhone rule).
   const toggleMic = async () => {
+    speaker.unlock();
     if (recorder.recording) return recorder.stop();
     if (busy) return;
     speaker.stop();
@@ -99,12 +105,6 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [recorder]);
-
-  const toggleSpeaker = () => {
-    localStorage.setItem(SPEAKER_KEY, speakerOn ? "off" : "on");
-    if (speakerOn) speaker.stop();
-    setSpeakerOn(!speakerOn);
-  };
 
   const status = recorder.recording ? `Listening… ${recorder.seconds}s · tap the mic to send`
     : askByVoice.isPending ? "Transcribing and thinking…"
@@ -138,10 +138,6 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
                 <StopIcon />
               </button>
             )}
-            <button type="button" className="jarvis-icon-button" onClick={toggleSpeaker} aria-pressed={speakerOn}
-              aria-label={speakerOn ? "Spoken replies on" : "Spoken replies off"} title={speakerOn ? "Spoken replies on" : "Spoken replies off"}>
-              <SpeakerIcon on={speakerOn} />
-            </button>
           </header>
 
           <div className="jarvis-messages">
@@ -170,9 +166,9 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
                     ))}
                   </div>
                 )}
-                {m.role === "jarvis" && (
-                  <button type="button" className="jarvis-play" onClick={() => speaker.speak(m.spoken || m.text)} aria-label="Read this reply aloud" title="Read aloud">
-                    <SpeakerIcon on />
+                {m.role === "jarvis" && m.byVoice && (
+                  <button type="button" className="jarvis-play" onClick={() => { speaker.unlock(); speaker.speak(m.spoken || m.text); }} aria-label="Play this reply again" title="Play again">
+                    <SpeakerIcon />
                   </button>
                 )}
               </div>
@@ -225,11 +221,11 @@ function MicIcon({ small = false }: { small?: boolean }) {
   );
 }
 
-function SpeakerIcon({ on }: { on: boolean }) {
+function SpeakerIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 9v6h4l5 4V5L8 9z" />
-      {on ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
     </svg>
   );
 }

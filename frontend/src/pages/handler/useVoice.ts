@@ -95,20 +95,58 @@ export function useRecorder() {
 }
 
 /** Reads replies aloud: the natural Groq voice, or the browser's own voice if that's unavailable. */
+/** A split second of silence, played during a tap to "unlock" audio (see unlock below). */
+let silence: string | null = null;
+function silentWav(): string {
+  if (silence) return silence;
+  const samples = 800; // 0.1 s at 8 kHz, 8-bit mono
+  const view = new DataView(new ArrayBuffer(44 + samples));
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); view.setUint32(4, 36 + samples, true); text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true); view.setUint32(28, 8000, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  text(36, "data"); view.setUint32(40, samples, true);
+  for (let i = 0; i < samples; i++) view.setUint8(44 + i, 128);
+  silence = URL.createObjectURL(new Blob([view], { type: "audio/wav" }));
+  return silence;
+}
+
+/**
+ * Reads replies aloud: Groq's female voice, or the browser's own if that fails.
+ * iPhones only play sound started by a tap, and a reply arrives seconds later,
+ * so call unlock() during the tap: it primes one reusable player (and the
+ * browser voice) that may then speak later.
+ */
 export function useSpeaker() {
   const [speaking, setSpeaking] = useState(false);
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const clip = useRef<string | null>(null); // the current reply's audio
+
+  const getPlayer = () => (player.current ??= new Audio());
 
   const stop = useCallback(() => {
-    audio.current?.pause();
-    if (audio.current?.src) URL.revokeObjectURL(audio.current.src);
-    audio.current = null;
+    player.current?.pause();
+    if (clip.current) URL.revokeObjectURL(clip.current);
+    clip.current = null;
     window.speechSynthesis?.cancel();
     setSpeaking(false);
   }, []);
 
+  const unlock = useCallback(() => {
+    const audio = getPlayer();
+    audio.onended = audio.onerror = null;
+    audio.src = silentWav();
+    audio.play().catch(() => {});
+    if (window.speechSynthesis) {
+      const quiet = new SpeechSynthesisUtterance(" ");
+      quiet.volume = 0;
+      window.speechSynthesis.speak(quiet);
+    }
+  }, []);
+
   const browserVoice = useCallback((text: string) => {
     if (!window.speechSynthesis) return setSpeaking(false);
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     if (!femaleVoice) chooseFemaleVoice();
     if (femaleVoice) utterance.voice = femaleVoice;
@@ -123,15 +161,17 @@ export function useSpeaker() {
     setSpeaking(true);
     try {
       const wav = await apiPostForBlob("/api/handler/jarvis/speak", { text: text.slice(0, 400) });
-      const player = new Audio(URL.createObjectURL(wav));
-      audio.current = player;
-      player.onended = () => stop();
-      await player.play();
+      const audio = getPlayer();
+      clip.current = URL.createObjectURL(wav);
+      audio.src = clip.current;
+      audio.onended = () => stop();
+      audio.onerror = () => browserVoice(text); // broken audio: use the browser voice
+      await audio.play();
     } catch {
       browserVoice(text); // daily limit reached, offline, or playback blocked
     }
   }, [browserVoice, stop]);
 
   useEffect(() => stop, [stop]);
-  return { speaking, speak, stop };
+  return { speaking, speak, stop, unlock };
 }
