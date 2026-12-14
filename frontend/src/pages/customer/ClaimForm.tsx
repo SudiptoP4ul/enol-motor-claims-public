@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
 import { apiFetch, vehicleName, type ClaimCreate, type ClaimSummary, type Policy } from "../../lib/api";
 import { Field, Section, Switch } from "./formParts";
 
@@ -82,7 +82,7 @@ export function ClaimForm({ vehicles, initialPolicy, onClose, onSubmitted }: Pro
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     submit.mutate(form);
   };

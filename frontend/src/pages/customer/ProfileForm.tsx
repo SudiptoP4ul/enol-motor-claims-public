@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type SubmitEvent, type ReactNode } from "react";
 import { apiFetch, type CustomerDetails, type CustomerProfile, type ProfileUpdate, type VehicleDetails } from "../../lib/api";
 import { Field, Section } from "./formParts";
 import { EMPTY_VEHICLE, toVehicleDetails, VehicleFields, vehicleInputFrom, type VehicleInput } from "./VehicleFields";
@@ -26,7 +26,7 @@ function FormShell(props: {
   onCancel?: () => void;
   children: ReactNode;
 }) {
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     props.onSubmit();
   };

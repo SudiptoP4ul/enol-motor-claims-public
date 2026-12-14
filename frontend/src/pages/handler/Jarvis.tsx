@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { apiFetch, type JarvisAnswer, type VoiceAnswer } from "../../lib/api";
 import { useBackToClose } from "../../lib/backStack";
 import { useRecorder, useSpeaker } from "./useVoice";
@@ -83,7 +83,7 @@ export function Jarvis({ onOpenClaim }: { onOpenClaim: (claimId: string) => void
     ask.mutate(q);
   };
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     send(question);
   };
