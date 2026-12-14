@@ -42,4 +42,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """Load settings once and reuse them."""
-    return Settings()
+    # The required values come from .env or the environment, which the editor can't see.
+    return Settings()  # type: ignore[call-arg]
