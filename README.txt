@@ -1,5 +1,5 @@
 ENOL - MOTOR CLAIMS
-How to unzip and run the app on your own computer
+How to run the app on your own computer
 =================================================
 
 Live version (nothing to install): https://enol-web.onrender.com
@@ -19,10 +19,13 @@ Check them in a terminal (Command Prompt on Windows, Terminal on Mac):
 On Mac or Linux, type python3 instead of python in every command below.
 
 
-2. UNZIP AND OPEN A TERMINAL IN THE FOLDER
-------------------------------------------
-Unzip enol-motor-claims.zip, then open a terminal inside the unzipped
-enol-motor-claims folder (the one that contains dev.py).
+2. GET THE CODE AND OPEN A TERMINAL IN ITS FOLDER
+-------------------------------------------------
+From GitHub:
+    git clone https://github.com/SudiptoP4ul/enol-motor-claims-public.git
+Or from the submission zip: unzip it.
+
+Then open a terminal inside the project folder (the one that contains dev.py).
     Windows: open the folder, click the address bar, type cmd, press Enter.
     Mac:     right-click the folder > New Terminal at Folder.
 
@@ -46,21 +49,34 @@ Option B - use your own free Supabase project:
     a. Create a project at https://supabase.com
     b. In its SQL Editor, run each file in supabase/migrations in order
        (0001 ... 0011).
-    c. Authentication > Sign In / Providers: turn on Google.
-       Authentication > URL Configuration: add  http://localhost:5173/**
-       to Redirect URLs.
+    c. Google sign-in:
+       - In Google Cloud Console (https://console.cloud.google.com):
+         APIs & Services > OAuth consent screen: set it up (External).
+         APIs & Services > Credentials > Create credentials > OAuth client ID,
+         type "Web application", with this Authorized redirect URI:
+             https://<your-project>.supabase.co/auth/v1/callback
+         Copy the Client ID and Client secret.
+       - In Supabase: Authentication > Sign In / Providers > Google:
+         turn it on and paste the Client ID and Client secret.
+       - Authentication > URL Configuration: add  http://localhost:5173/**
+         to Redirect URLs.
     d. backend/.env:
          DATABASE_URL     Connect > "Session pooler" connection string
          SUPABASE_URL     https://<your-project>.supabase.co
          FRONTEND_ORIGIN  http://localhost:5173
+         HANDLER_SIGNUP_OPEN  true, so any Google account can be a
+                              handler while testing
          GROQ_API_KEY     optional, free from https://console.groq.com/keys
                           (without it, simple keyword rules are used)
     e. frontend/.env.local:
          VITE_SUPABASE_URL       same as SUPABASE_URL
          VITE_SUPABASE_ANON_KEY  Project Settings > API Keys > publishable key
          VITE_API_BASE_URL       http://localhost:8000
-    f. Load the 50 sample claims (safe to run again):
+    f. Optional, load the 50 sample claims (safe to run again):
          python dev.py seed
+       The sample claims are Aviva's and are not on GitHub; they are only in
+       the submission zip (data/enol_claims.json). Without them the app starts
+       empty: sign in as a claimant, report a claim, then review it as a handler.
 
 
 5. RUN IT
@@ -80,6 +96,9 @@ Press Ctrl+C in the terminal to stop.
 --------------------------
 "Please run python dev.py setup first"   run step 3.
 Sign-in returns to a blank page           check the Redirect URL in step 4c.
+Google says "redirect_uri_mismatch"       check the Authorized redirect URI
+                                          in step 4c.
+"data/enol_claims.json not found"         expected from GitHub; see step 4f.
 "Failed to fetch" / pages keep loading    the backend is not running, or
                                           VITE_API_BASE_URL is wrong.
 A suggestion says "(rules, not final)"    GROQ_API_KEY is empty or the AI is
