@@ -19,3 +19,6 @@ dist/
 # Build caches
 *.tsbuildinfo
 frontend/vite.config.js
+
+# Aviva's sample claims: confidential, kept locally only
+data/enol_claims.json

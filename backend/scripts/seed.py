@@ -53,4 +53,7 @@ def seed(json_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    seed(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_FILE)
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_FILE
+    if not path.exists():
+        sys.exit(f"{path} not found. The sample claims are Aviva's and not published: put the file there first.")
+    seed(path)

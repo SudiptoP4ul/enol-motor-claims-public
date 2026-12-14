@@ -16,7 +16,10 @@ from app.schemas import AttachmentOut
 from app.services.handler_claims import to_handler_claim
 from app.services.ingest import rows_from_enol_record
 
-DATA = json.loads((Path(__file__).resolve().parents[2] / "data" / "enol_claims.json").read_text())
+# Aviva's sample claims are not published; tests that need them skip when the file is absent.
+DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "enol_claims.json"
+DATA = json.loads(DATA_FILE.read_text()) if DATA_FILE.exists() else []
+needs_data = pytest.mark.skipif(not DATA, reason="needs data/enol_claims.json (Aviva's sample data)")
 
 
 def claim(**changes) -> Claim:
@@ -56,6 +59,7 @@ EXPECTED = {
 }
 
 
+@needs_data
 def test_every_dataset_description_is_covered():
     assert {r["incident"]["circumstances_text"] for r in DATA} == set(EXPECTED)
 
@@ -97,6 +101,8 @@ def test_review_must_use_a_known_liability():
 def handler_claims():
     from app.models import Customer, Policy
 
+    if not DATA:
+        pytest.skip("needs data/enol_claims.json (Aviva's sample data)")
     claims = []
     for record in DATA:
         customer, policy, row, files = rows_from_enol_record(record)

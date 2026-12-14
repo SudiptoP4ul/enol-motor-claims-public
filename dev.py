@@ -31,7 +31,9 @@ def npm() -> str:
 
 def run(command: list, cwd: Path) -> None:
     print(f"\n> {' '.join(str(c) for c in command)}   (in {cwd.name}/)", flush=True)
-    subprocess.run(command, cwd=cwd, check=True)
+    code = subprocess.run(command, cwd=cwd).returncode
+    if code:
+        sys.exit(code)  # the step already printed why; no Python traceback on top
 
 
 def copy_if_missing(example: Path, target: Path) -> None:

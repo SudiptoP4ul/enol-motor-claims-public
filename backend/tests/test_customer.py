@@ -166,5 +166,8 @@ def test_cover_type_options_are_exactly_those_in_the_enol_data():
 
     from app.schemas import CoverType
 
-    records = json.loads((Path(__file__).resolve().parents[2] / "data" / "enol_claims.json").read_text())
+    data_file = Path(__file__).resolve().parents[2] / "data" / "enol_claims.json"
+    if not data_file.exists():
+        pytest.skip("needs data/enol_claims.json (Aviva's sample data)")
+    records = json.loads(data_file.read_text())
     assert set(get_args(CoverType)) == {r["policy"]["cover_type"] for r in records}

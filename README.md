@@ -28,7 +28,7 @@ You need **Python 3.11+** and **Node.js 20.19+**. On macOS or Linux, type `pytho
 
 ```bash
 python dev.py setup     # install everything (first time only)
-python dev.py seed      # load the 50 sample claims (safe to run again)
+python dev.py seed      # load the sample claims (see "Sample data" below)
 python dev.py test      # run the backend tests
 python dev.py start     # start the app
 ```
@@ -38,6 +38,13 @@ Press Ctrl+C to stop.
 
 `setup` creates two settings files from their examples. Fill in `backend/.env` (below);
 `frontend/.env.local` only holds public values and is ready to use.
+
+## Sample data
+
+The 50 sample ENOL claims were supplied by Aviva for this task and are confidential, so they
+are not in this repository. Put the file at `data/enol_claims.json` before running
+`python dev.py seed`. Without it the app still runs (claimants can report new claims), and
+the few tests that check the sample data are skipped.
 
 ## Settings
 
@@ -79,7 +86,7 @@ enol-motor-claims/
 ├── dev.py                  run the project on any computer (setup, seed, test, start)
 ├── docs/                   code-map (files and links) and app-map (pages and features), SVG + PNG
 ├── render.yaml             how Render builds and runs the two services
-├── data/enol_claims.json   the 50 sample ENOL claims
+├── data/                   put Aviva's enol_claims.json here (not published)
 ├── supabase/migrations/    the database, step by step (0001 … 0011)
 ├── backend/                Python API
 └── frontend/               React website
