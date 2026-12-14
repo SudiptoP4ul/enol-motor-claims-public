@@ -1,5 +1,4 @@
-"""Runs the project on any computer.
-
+"""
     python dev.py setup    install everything
     python dev.py seed     load data/enol_claims.json into the database
     python dev.py test     run the backend tests
